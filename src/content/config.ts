@@ -298,16 +298,23 @@ const pages = defineCollection({
 	}),
 });
 
-const gtc26 = defineCollection({
-	type: 'content',
-	schema: z.object({
-		title: z.string(),
-		description: z.string(),
-		labNumber: z.number().optional(),
-		duration: z.string(),
-		type: z.string().optional(),
-		order: z.number(),
-	}),
+const workshopChapterSchema = z.object({
+	title: z.string(),
+	description: z.string(),
+	labNumber: z.number().optional(),
+	duration: z.string(),
+	type: z.string().optional(),
+	order: z.number(),
 });
 
-export const collections = { tutorials, models, projects, pages, gtc26 };
+const gtc26 = defineCollection({
+	type: 'content',
+	schema: workshopChapterSchema,
+});
+
+const gtcdc26 = defineCollection({
+	type: 'content',
+	schema: workshopChapterSchema,
+});
+
+export const collections = { tutorials, models, projects, pages, gtc26, gtcdc26 };

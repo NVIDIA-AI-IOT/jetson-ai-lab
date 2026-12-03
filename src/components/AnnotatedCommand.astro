@@ -1,0 +1,188 @@
+---
+interface Props {
+  command: string;
+  notes?: Record<string, string>;
+}
+
+const { command, notes = {} } = Astro.props;
+const lines = command.split('\n');
+---
+
+<div class="annotated-command code-block-wrapper not-prose" data-annotated-command data-command={command} data-show-notes="true">
+  <div class="ac-toolbar">
+    <label class="ac-toggle">
+      <input type="checkbox" checked data-notes-toggle />
+      Show explanations
+    </label>
+    <button type="button" class="ac-copy" data-copy-command>Copy command</button>
+  </div>
+  <div class="ac-caption">Copy command excludes the explanations.</div>
+  <pre class="ac-lines" data-no-copy><code>{lines.map((line) => (
+    <span class:list={['ac-row', { 'ac-empty': line === '' }]}>
+      <span class="ac-line" data-command-line>{line || ' '}</span>
+      {notes[line.trim()] && <span class="ac-note"># {notes[line.trim()]}</span>}
+    </span>
+  ))}</code></pre>
+  <div class="ac-status" data-copy-status role="status" aria-live="polite"></div>
+</div>
+
+<style>
+  .annotated-command {
+    margin: 1.5rem 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+    border-radius: 0.75rem;
+    background: #0f172a;
+    color: #e2e8f0;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  }
+  .ac-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem 1rem 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .ac-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    color: #cbd5e1;
+  }
+  .ac-toggle input { accent-color: #76b900; }
+  .ac-copy {
+    flex-shrink: 0;
+    padding: 0.45rem 0.75rem;
+    border: 2px solid #76b900;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ac-copy:hover { background: #fff; color: #365314; }
+  .ac-copy:focus-visible, .ac-toggle input:focus-visible {
+    outline: 2px solid #a3e635;
+    outline-offset: 3px;
+  }
+  .ac-caption {
+    padding: 0 1rem 0.85rem;
+    border-bottom: 1px solid #334155;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .annotated-command .ac-lines {
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+    white-space: normal;
+    font-size: 0.8rem;
+    line-height: 1.65;
+  }
+  .annotated-command .ac-lines > code {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e2e8f0;
+    font: inherit;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  .ac-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    padding: 0.15rem 0;
+    align-items: start;
+  }
+  .ac-line {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ac-note {
+    min-width: 0;
+    color: #94a3b8;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ac-empty { min-height: 0.9rem; }
+  .annotated-command[data-show-notes='false'] .ac-note { display: none; }
+  .annotated-command[data-show-notes='false'] .ac-row { grid-template-columns: minmax(0, 1fr); }
+  .ac-status {
+    min-height: 1.5rem;
+    padding: 0 1rem 0.5rem;
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 700px) {
+    .ac-row { display: block; padding: 0.3rem 0; }
+    .ac-line { display: block; }
+    .ac-note { display: block; padding-left: 1rem; margin-top: 0.1rem; }
+  }
+</style>
+
+<script>
+  import { highlightSyntax } from '../lib/commandSyntaxHighlight';
+
+  function initializeAnnotatedCommands() {
+    document.querySelectorAll<HTMLElement>('[data-annotated-command]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+      root.querySelectorAll<HTMLElement>('[data-command-line]').forEach((line) => {
+        line.innerHTML = highlightSyntax(line.textContent ?? '', 'shell');
+      });
+
+      const toggle = root.querySelector<HTMLInputElement>('[data-notes-toggle]');
+      toggle?.addEventListener('change', () => {
+        root.dataset.showNotes = String(toggle.checked);
+      });
+
+      const button = root.querySelector<HTMLButtonElement>('[data-copy-command]');
+      const status = root.querySelector<HTMLElement>('[data-copy-status]');
+      button?.addEventListener('click', async () => {
+        const raw = root.dataset.command ?? '';
+        if (!status) return;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(raw);
+          } else {
+            const field = document.createElement('textarea');
+            field.value = raw;
+            field.style.cssText = 'position:fixed;left:-9999px;top:0';
+            document.body.append(field);
+            let copied = false;
+            try {
+              field.select();
+              copied = document.execCommand('copy');
+            } finally {
+              field.remove();
+              button.focus({ preventScroll: true });
+            }
+            if (!copied) throw new Error('Clipboard unavailable');
+          }
+          status.textContent = 'Command copied. Explanations were left out.';
+        } catch {
+          status.textContent = 'Copy is unavailable. Hide explanations, then select and copy the command.';
+        }
+      });
+    });
+  }
+
+  initializeAnnotatedCommands();
+  document.addEventListener('astro:page-load', initializeAnnotatedCommands);
+</script>

@@ -81,7 +81,6 @@ export default defineConfig({
     '/tutorial_gen-ai-benchmarking': '/tutorials/genai-benchmarking/',
     '/workshop_gtcdc2025.html': '/tutorials/workshop-gtc-dc-2025/',
     '/workshop_gtcdc2025': '/tutorials/workshop-gtc-dc-2025/',
-    
     // Main sections - only redirect .html versions
     '/models.html': '/models/',
     '/benchmarks.html': '/archive/benchmarks.html',

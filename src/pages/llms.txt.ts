@@ -114,6 +114,7 @@ Jetson AI Lab covers the full workflow: initial device setup, inference engine i
 
 ## Workshops
 
+- [GTC DC 2026 Workshop: Accelerate Physical AI at the Edge With NVIDIA Jetson](${SITE}/tutorials/gtcdc26/): 100-minute hands-on workshop exploring Physical AI on Jetson AGX Thor. Run a live VLM, use a tool-calling agent, and connect AI decisions to robotics
 - [GTC 2026 Workshop](${SITE}/tutorials/gtc26/): 100-minute hands-on workshop — deploy AI microservices, run VLMs, and build conversational AI pipelines on Jetson Thor
 - [GTC DC 2025 Workshop](${SITE}/tutorials/workshop-gtc-dc-2025/): Inference optimization on Jetson Thor with vLLM — production-grade LLM serving, quantization (FP16/FP8/FP4), speculative decoding
 - [Hackathon Guide](${SITE}/tutorials/hackathon-guide/): Setup tips, project ideas, and resources for building AI projects on Jetson at hackathons

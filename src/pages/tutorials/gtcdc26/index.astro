@@ -1,0 +1,117 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const chapters = (await getCollection('gtcdc26')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Layout title="GTC DC 2026 Workshop - Accelerate Physical AI at the Edge With NVIDIA Jetson" description="100-minute hands-on workshop exploring Physical AI on Jetson AGX Thor. Run a live VLM, use a tool-calling agent, and connect AI decisions to robotics.">
+  <!-- Hero Section -->
+  <section class="relative min-h-[620px] overflow-hidden bg-[#07131d] text-white">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_18%_50%,rgba(35,110,58,0.42),transparent_38%),radial-gradient(circle_at_82%_42%,rgba(118,185,0,0.16),transparent_34%),linear-gradient(115deg,#091521_0%,#073020_48%,#07131d_100%)]"></div>
+    <div class="absolute -right-32 top-1/2 h-[560px] w-[760px] -translate-y-1/2 rounded-full bg-nvidia-green/10 blur-3xl"></div>
+    <div class="absolute inset-0 opacity-[0.08]" style="background-image: linear-gradient(rgba(255,255,255,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.16) 1px, transparent 1px); background-size: 64px 64px;"></div>
+    <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-nvidia-green/50 to-transparent"></div>
+
+    <div class="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-4 py-16 sm:px-6 lg:px-8">
+      <div class="grid w-full items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+        <div class="relative z-10 text-center lg:text-left">
+          <div class="mb-8 inline-flex items-center gap-3 rounded-full border border-nvidia-green/35 bg-nvidia-green/10 px-5 py-2.5 backdrop-blur-sm">
+            <span class="relative flex h-3 w-3">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-nvidia-green opacity-75"></span>
+              <span class="relative inline-flex h-3 w-3 rounded-full bg-nvidia-green"></span>
+            </span>
+            <span class="text-sm font-bold uppercase tracking-[0.14em] text-nvidia-green sm:text-base">GTC DC 2026</span>
+            <span class="text-sm text-nvidia-green/75 sm:text-base">• 100-Minute Workshop</span>
+          </div>
+
+          <h1 class="max-w-2xl text-5xl font-black leading-[0.98] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
+            <span class="block text-white">Accelerate Physical AI</span>
+            <span class="block bg-gradient-to-r from-[#d8ff9d] via-nvidia-green to-[#a4d85d] bg-clip-text text-transparent">at the Edge</span>
+            <span class="block text-white">With NVIDIA Jetson</span>
+          </h1>
+
+          <div class="mt-10 flex flex-wrap justify-center gap-4 lg:justify-start">
+            <a href={chapters[0] ? `/tutorials/gtcdc26/${chapters[0].slug}` : '#workshop-labs'} class="rounded-md bg-nvidia-green px-7 py-3.5 font-bold text-nvidia-black shadow-[0_12px_40px_rgba(118,185,0,0.22)] transition hover:-translate-y-0.5 hover:bg-[#8bd20a]">
+              Start Workshop →
+            </a>
+          </div>
+        </div>
+
+        <div class="relative flex min-h-[340px] items-center justify-center lg:min-h-[520px] lg:justify-end">
+          <div class="absolute left-1/2 top-1/2 h-[70%] w-[76%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-nvidia-green/15 bg-black/10 shadow-[0_0_100px_rgba(118,185,0,0.14)]"></div>
+          <img
+            src="/images/hero/isometric_jat-devkit.png"
+            alt="NVIDIA Jetson AGX Thor Developer Kit"
+            class="thor-device relative z-10 w-[92%] max-w-none drop-shadow-[0_38px_45px_rgba(0,0,0,0.48)] sm:w-[88%] lg:w-[100%] lg:translate-x-6"
+          />
+          <div class="absolute bottom-4 right-2 z-20 border-l-2 border-nvidia-green pl-4 text-left lg:right-0">
+            <span class="block text-xs font-semibold uppercase tracking-[0.22em] text-nvidia-green">Workshop hardware</span>
+            <span class="mt-1 block text-lg font-bold text-white">Jetson AGX Thor · 128GB</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workshop Contents -->
+  <section id="workshop-labs" class="py-20 bg-slate-900 scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Workshop Chapters</h2>
+        <p class="mx-auto max-w-3xl text-lg text-slate-300">Explore how Jetson Thor supports Physical AI workflows—from visual perception and local agents to robot decisions and simulated action.</p>
+      </div>
+
+      <div class="space-y-6">
+        {chapters.map((chapter) => (
+          <a href={`/tutorials/gtcdc26/${chapter.slug}`} class="group block bg-gradient-to-r from-slate-800 to-slate-800/50 rounded-2xl p-8 border border-slate-700 hover:border-nvidia-green/50 transition-all duration-300">
+            <div class="flex flex-col md:flex-row md:items-center gap-6">
+              <div class="flex-shrink-0">
+                <div class="w-16 h-16 bg-nvidia-green/10 rounded-xl flex items-center justify-center text-3xl font-bold text-nvidia-green group-hover:bg-nvidia-green/20 transition-colors">
+                  {chapter.data.labNumber}
+                </div>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="text-xs font-medium text-nvidia-green bg-nvidia-green/10 px-2 py-1 rounded">{chapter.data.duration}</span>
+                  {chapter.data.type && (
+                    <span class:list={['text-xs font-medium px-2 py-1 rounded', chapter.data.type === 'Hands-on' ? 'text-amber-400 bg-amber-500/10' : 'text-purple-400 bg-purple-500/10']}>{chapter.data.type}</span>
+                  )}
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2 group-hover:text-nvidia-green transition-colors">{chapter.data.title}</h3>
+                <p class="text-slate-400">{chapter.data.description}</p>
+              </div>
+              <div class="flex-shrink-0">
+                <svg class="w-8 h-8 text-slate-600 group-hover:text-nvidia-green group-hover:translate-x-2 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                </svg>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+</Layout>
+
+<style>
+  .thor-device {
+    animation: thor-float 7s ease-in-out infinite;
+  }
+
+  @keyframes thor-float {
+    0%, 100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thor-device {
+      animation: none;
+    }
+  }
+</style>
