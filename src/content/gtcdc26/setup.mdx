@@ -1,0 +1,87 @@
+---
+title: Connect to Your Workshop Jetson
+description: Connect your laptop to the Jetson assigned by the workshop instructor.
+labNumber: 1
+duration: "~10 min"
+type: Hands-on
+order: 1
+---
+
+For this workshop, your laptop connects to a remote Jetson AGX Thor through **Tailscale**.
+
+```mermaid
+flowchart LR
+    L[Laptop] -- Tailscale tailnet --> J[Remote Jetson AGX Thor]
+```
+
+Your laptop provides the editor, browser, keyboard, and camera. The assigned Jetson Thor runs the models and agents used throughout the workshop.
+
+## Before You Begin
+
+Have the workshop Tailscale invitation, assigned Jetson address, and SSH login ready. The workshop software and models are prepared on the Jetson. You need a laptop webcam for Chapter 2 and internet access for Chapter 3.
+
+## Connect with Your Jetson AGX Thor
+
+Your laptop is already configured to join the Tailscale tailnet for this workshop. To check the connection:
+
+1. Open the normal terminal application on your laptop.
+2. Run:
+
+```bash
+tailscale status --peers=false
+```
+
+The result should look similar to this. Your IP address and workshop laptop name will be different:
+
+<NoCopy>
+```text
+nvidia@workshop-laptop:~$ tailscale status --peers=false
+100.x.x.x  gtcdc-lt-<workshop-id>  gtcdc-lt-<workshop-id>.<tailnet>.ts.net  linux  -
+nvidia@workshop-laptop:~$
+```
+</NoCopy>
+
+If the command shows the workshop laptop and a Tailscale address, you are connected to the workshop tailnet. This is the laptop's Tailscale IP, not the Jetson IP. Use the Jetson IP shared by the instructor for the Remote SSH connection below.
+
+Connect VS Code directly to the Jetson over SSH. VS Code stays on your laptop while files and commands run on the Jetson.
+
+3. Open **Visual Studio Code** on your Linux laptop.
+4. Open Extensions (`Ctrl+Shift+X`), search for **Remote - SSH** by Microsoft, and install it.
+
+<img src="/images/workshops/vscode-remote-ssh-extension.png" alt="Remote - SSH extension in the VS Code marketplace" style="max-width: 720px; width: 100%; margin: 12px 0 20px;" />
+
+5. Open the Command Palette (`Ctrl+Shift+P`) and select **Remote-SSH: Connect to Host...**
+6. Enter the SSH connection shared by the instructor:
+
+<NoCopy>
+```text
+jetson@IP_TAILSCALE
+```
+</NoCopy>
+
+7. Select **Linux** when VS Code asks for the remote platform.
+
+<img src="/images/workshops/vscode-remote-ssh-platform-select.png" alt="Select Linux as the remote host platform in VS Code" style="max-width: 520px; width: 100%; margin: 12px 0 20px;" />
+
+8. Enter `jetson` as the password.
+
+<img src="/images/workshops/vscode-remote-ssh-password.png" alt="Enter the Jetson SSH password in VS Code" style="max-width: 520px; width: 100%; margin: 12px 0 20px;" />
+
+VS Code installs a lightweight server on the Jetson and opens the remote window automatically. Once connected, the bottom-left corner shows **SSH: &lt;IP address&gt;**. Use **Open Folder** to browse files on the Jetson and select **Terminal → New Terminal** to run commands there.
+
+<img src="/images/workshops/vscode-remote-ssh-connected.png" alt="VS Code connected to a Jetson through Remote SSH" style="max-width: 420px; width: 100%; margin: 12px 0 20px;" />
+
+Keep the VS Code remote window open. Later chapters refer to the assigned Tailscale address as `JETSON_IP`.
+
+## Check Your Connection
+
+Select **Terminal → New Terminal** in this remote VS Code window and run:
+
+```bash
+hostname
+uname -m
+```
+
+You should see your assigned Jetson's hostname and `aarch64`. Commands in the next chapters go in this **VS Code terminal**. When a chapter says **laptop browser**, open the URL on your laptop using the same assigned Tailscale address.
+
+Continue to [Live VLM WebUI](/tutorials/gtcdc26/live-vlm-webui/) once the VS Code terminal works.

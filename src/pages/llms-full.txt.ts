@@ -24,6 +24,7 @@ const TUTORIAL_SLUG_MAP: Record<string, string> = {
 	'setup/ssd-docker-setup': 'ssd-docker-setup',
 	'vla/openpi_on_thor': 'openpi_on_thor',
 	'vlm/cosmos-reason2-vlm': 'cosmos-reason2-vlm',
+	'workshops/gtcdc26': 'gtcdc26',
 	'workshops/gtc26': 'gtc26',
 	'workshops/hackathon-guide': 'hackathon-guide',
 	'workshops/workshop-gtc-dc-2025': 'workshop-gtc-dc-2025',

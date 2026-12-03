@@ -1,0 +1,74 @@
+---
+title: How AI Models Work Together in Robotics
+description: Learn how AI models help robots perceive their environment, reason about tasks, predict outcomes, and take action.
+labNumber: 4
+duration: "~15 min"
+type: Reading only
+order: 4
+---
+
+Chapter 2 used a VLM for perception. Chapter 3 used an LLM agent to inspect runtime context and use tools. Robot applications may also need structured decisions, future-state predictions, and learned actions.
+
+## Model Roles at a Glance
+
+| Model type | Takes in | Returns | Role in a robot application | Example |
+|---|---|---|---|---|
+| **Vision-language model (VLM)** | Images or video and a prompt | Text or a structured observation | Understand the scene | Gemma 4 E4B |
+| **LLM agent** | A goal, runtime context, and available tools | Tool calls and responses | Coordinate task-level work | Nemotron with Hermes |
+| **Decision model** | Current state and allowed choices | A selected option, score, or probability | Choose among bounded outcomes | d1-3B |
+| **World Foundation Model (WFM)** | Video, text, and actions | A predicted future state or video | Simulate outcomes and create training data | Cosmos 3 Edge |
+| **World-Action Model (WAM)** | Camera history, robot state, and an instruction | Future observations and action chunks | Generate learned robot behavior | GR00T 2 |
+
+## World-Action Models (WAMs)
+
+A World-Action Model predicts how the scene should change and which robot actions should produce that change. Its inputs can include recent camera frames, an instruction, joint positions, and gripper state. Its outputs include predicted future observations together with an action chunk, such as target joint positions or gripper commands.
+
+Rather than predicting only actions, the model also learns a representation of their expected physical outcome. The robot executes one action chunk, observes the result, and repeats. A safety controller must still enforce motion and hardware limits.
+
+### GR00T 2
+
+[GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/) is a family of foundation World-Action Models for parallel grippers, dexterous hands, and humanoids. One diffusion transformer jointly predicts future video and robot actions. Small robot-specific heads convert the shared prediction into commands for each robot body.
+
+<figure style="max-width: 720px; margin: 20px auto;">
+  <video controls muted loop playsInline preload="metadata" poster="https://research.nvidia.com/labs/gear/gr00t-2/assets/poster/dex_microscope_hold.jpg" style="width: 100%; height: auto; display: block; border-radius: 0.5rem;">
+    <source src="https://research.nvidia.com/labs/gear/gr00t-2/assets/video/dex_microscope_hold.mp4" type="video/mp4" />
+  </video>
+  <figcaption style="margin-top: 8px; color: #64748b; font-size: 0.9rem; text-align: center;">GR00T 2 autonomously uses two dexterous robot hands to prepare a microscope slide and focus the microscope. <a href="https://research.nvidia.com/labs/gear/gr00t-2/">Source and more demos →</a></figcaption>
+</figure>
+
+GR00T 2 Turbo uses a smaller transformer and compact video representation for whole-body control. NVIDIA reports a prediction latency of 124 ms while it runs on the Jetson Thor inside a Unitree G1 humanoid. This is a research demonstration in this overview, not a hands-on deployment step.
+
+## World Foundation Models (WFMs)
+
+A WFM learns patterns in physical trajectories. Depending on the checkpoint and post-training, it can predict future video, estimate the result of an action, or generate robot training data. When a model jointly predicts those future observations and executable robot actions, it is acting as a World-Action Model. This lets robotics teams test possible outcomes and train policies before deploying them to hardware.
+
+<figure style="max-width: 720px; margin: 20px auto;">
+  <img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/08/Cosmos.gif" alt="Robot arm performing a tool-handling task with Cosmos 3 Edge" loading="lazy" style="width: 100%; height: auto; display: block; border-radius: 0.5rem;" />
+  <figcaption style="margin-top: 8px; color: #64748b; font-size: 0.9rem; text-align: center;">Cosmos 3 Edge post-trained to predict action chunks for robot manipulation. <a href="https://developer.nvidia.com/blog/post-train-nvidia-cosmos-3-edge-for-on-device-robot-control/">Technical details →</a></figcaption>
+</figure>
+
+- **Synthetic data:** generate scenarios that are rare or unsafe to collect.
+- **Forward prediction:** estimate how a scene changes after an action.
+- **Policy learning:** post-train the model to generate robot action chunks.
+
+[NVIDIA Cosmos](https://www.nvidia.com/en-us/ai/cosmos/) provides models for physical reasoning, world generation, and action prediction:
+
+- **[Cosmos 3 Edge](/models/cosmos3-edge/)** is an approximately 4B-parameter edge model with checkpoints for multimodal reasoning, generation, and robot actions.
+- **[Cosmos 3 Nano](/models/cosmos3-nano/)** is a 16B vision-language reasoning model. Its NVFP4 checkpoint runs on Jetson AGX Thor.
+
+## Decision Models
+
+A decision model returns structured answers without autoregressive text generation. In a robot system, it can choose among legal moves, score recovery options, or answer a yes/no condition. The application must validate that result and map it to a predefined robot skill.
+
+<figure style="max-width: 720px; margin: 20px auto;">
+  <img src="/images/tutorials/gtcdc26-d1-decision-model.gif" alt="Liquid AI d1-3B decision model running on Jetson AGX Thor" loading="lazy" style="width: 100%; height: auto; display: block; border-radius: 0.5rem;" />
+  <figcaption style="margin-top: 8px; color: #64748b; font-size: 0.9rem; text-align: center;">The d1-3B decision model running on Jetson AGX Thor.</figcaption>
+</figure>
+
+[Liquid AI d1](https://www.liquid.ai/blog/d1-open) accepts state data plus a set of questions. A question specifies one of three output types:
+
+- `noul`: probability for a yes/no question
+- `choice`: one option from a defined set
+- `score`: value across ordered levels
+
+In Chapter 5, a fine-tuned d1-3B model selects one legal board position. GR00T 1.7 then predicts the robot actions used to pick and place the correct game piece.
