@@ -4,6 +4,7 @@ model_id: "praxis-1"
 short_description: "Runway's world action model predicts robot actions and future video on Jetson Thor with NVFP4."
 family: "Runway Praxis"
 catalog_added_at: "2026-11-11"
+new_until: "2026-12-03"
 order: -8
 type: "Multimodal"
 vision_capable: true

@@ -45,6 +45,7 @@ export const modelFamilyVisuals: Record<string, ModelFamilyVisual> = {
 			'3.5': { assets: { hero: '/images/model-families/qwen/hero-3-5.webp', catalog: '/images/model-families/qwen/catalog-3-5.webp' } },
 			'3.6': { assets: { hero: '/images/model-families/qwen/hero-3-5.webp', catalog: '/images/model-families/qwen/catalog-3-5.webp' } },
 			'3.8': { assets: { hero: '/images/model-families/qwen/hero-3-8.webp', catalog: '/images/model-families/qwen/catalog-3-8.webp' } },
+			'4': { assets: { hero: '/images/model-families/qwen/hero-3-8.webp', catalog: '/images/model-families/qwen/catalog-3-8.webp' } },
 		},
 	},
 	gemma: {

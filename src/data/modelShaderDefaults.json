@@ -33,6 +33,14 @@
         "motion": 1,
         "scale": 1,
         "speed": 0.3
+      },
+      "4": {
+        "center_x": 0.73,
+        "center_y": 0.47,
+        "generation": 4,
+        "motion": 1,
+        "scale": 1,
+        "speed": 0.3
       }
     }
   },

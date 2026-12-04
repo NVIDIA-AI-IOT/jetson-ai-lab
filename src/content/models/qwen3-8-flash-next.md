@@ -6,7 +6,7 @@ family: "Alibaba Qwen3.8"
 visual_family: "qwen"
 visual_variant: "3.8"
 icon: "🔮"
-is_new: true
+is_new: false
 order: -4
 type: "Multimodal"
 vision_capable: true

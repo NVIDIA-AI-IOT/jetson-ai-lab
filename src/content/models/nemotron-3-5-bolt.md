@@ -6,8 +6,9 @@ short_description: "NVIDIA's compact conversational model for local assistants, 
 family: "NVIDIA Nemotron"
 visual_family: "nvidia-nemotron"
 visual_variant: "3.5"
-is_new: true
+is_new: false
 catalog_added_at: "2026-10-23"
+new_until: "2026-12-03"
 order: -8
 type: "Text"
 vision_capable: false
