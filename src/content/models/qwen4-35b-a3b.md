@@ -55,6 +55,7 @@ serving:
       serve_command_orin: |-
         sudo docker run -it --rm --pull always \
           --runtime=nvidia --ipc=host -p 8000:8000 \
+          --tmpfs /usr/local/cuda-13.2/compat_orin \
           -e VLLM_USE_RUST_FRONTEND=1 \
           -v ~/.cache/huggingface:/root/.cache/huggingface \
           -v ~/.triton:/root/.triton \
