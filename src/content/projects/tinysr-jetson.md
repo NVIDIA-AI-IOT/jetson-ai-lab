@@ -7,4 +7,5 @@ source: "GitHub"
 link: "https://github.com/schermaiolo/TinySR-Jetson"
 tags: ["CUDA", "TensorRT", "Computer Vision", "Inference", "Image Generation"]
 jetson: ["Jetson Orin Nano"]
+image: "/images/projects/tinysr-jetson.png"
 ---
