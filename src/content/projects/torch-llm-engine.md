@@ -1,6 +1,6 @@
 ---
 title: "Torch: a fast, exact LLM engine for Jetson AGX Orin"
-description: "An open-source CUDA inference engine built for the Jetson AGX Orin 64 GB: Qwen4-35B-A3B with its full 262K context at 62 tokens/s on code, exact speculative decoding, image input and an OpenAI-compatible server."
+description: "An open-source CUDA inference engine built for the Jetson AGX Orin 64 GB: Qwen4-35B-A3B with up to 262K tokens of context at 62 tokens/s on code, exact speculative decoding, image input and an OpenAI-compatible server."
 author: "The Torch contributors"
 date: "2026-12-07"
 source: "GitHub"
@@ -10,13 +10,13 @@ jetson: ["Jetson AGX Orin"]
 tags: ["LLM", "Inference", "Qwen", "Speculative Decoding", "OpenAI API", "CUDA"]
 ---
 
-Torch is an MIT-licensed LLM inference engine written for one board, the Jetson AGX Orin 64 GB. Every CUDA kernel and default is tuned for it. It runs Qwen4-35B-A3B and Qwen3.8-Flash-Next, mixture-of-experts models, with their full 262,144-token context, reads images with Qwen4-35B-A3B, and serves an OpenAI-compatible chat API with tool calls and streaming, offline.
+Torch is an MIT-licensed LLM inference engine written for one board, the Jetson AGX Orin 64 GB. Every CUDA kernel and default is tuned for it. It runs Qwen4-35B-A3B and Qwen3.8-Flash-Next, mixture-of-experts models, with up to 262,144 tokens of context (all of Qwen3.8-Flash-Next's window; Qwen4-35B-A3B's native window is 1M), reads images with Qwen4-35B-A3B, and serves an OpenAI-compatible chat API with tool calls and streaming, offline.
 
 The output is exactly what the GGUF model file computes. Speculative decoding drafts with the model's own multi-token-prediction layer and changes the speed, never the tokens: the same seed gives the same tokens with it on or off.
 
 ### Measured on a Jetson AGX Orin 64 GB
 
-| Qwen4-35B-A3B UD-Q6_K_XL, 262K context | Code review | Prose | Repetition | Prompt |
+| Qwen4-35B-A3B UD-Q6_K_XL, 262,144-token context | Code review | Prose | Repetition | Prompt |
 |---|---:|---:|---:|---:|
 | Torch 0.8.5, tokens/s | 62.4 | 61.4 | 123.5 | 733 |
 
