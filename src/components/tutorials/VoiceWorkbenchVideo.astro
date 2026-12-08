@@ -1,0 +1,20 @@
+---
+interface Props { src: string; poster: string; title: string; caption: string; hasAudio?: boolean; captions?: string; }
+const { src, poster, title, caption, hasAudio = false, captions } = Astro.props;
+---
+<figure class="workbench-video not-prose">
+  <div class="media-title"><span aria-hidden="true">▶</span> {title}<small>{hasAudio ? "0.2.0 UI · SETUP + CONVERSATION · SOUND ON" : "0.2.0 UI · SILENT WALKTHROUGH"}</small></div>
+  <video controls playsinline preload="metadata" poster={poster} aria-label={title}>
+    <source src={src} type="video/webm" />
+    {captions && <track kind="captions" src={captions} srclang="en" label="English" default />}
+    Your browser does not support embedded video. <a href={src}>Download the walkthrough.</a>
+  </video>
+  <figcaption>{caption} <a href={src}>Open video ↗</a></figcaption>
+</figure>
+<style>
+  .workbench-video { margin: 1.5rem 0; padding: .65rem; border: 1px solid #dce4e9; border-radius: 16px; background: #f8fafc; }
+  .media-title { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; padding: .55rem .4rem .9rem; color: #263b49; font-size: .95rem; font-weight: 700; }
+  .media-title > span { color: #76b900; }small { margin-left: auto; color: #788992; font-weight: 500; font-size: .65rem; letter-spacing: .04em; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: contain; border-radius: 10px; background: #edf0f3; }
+  figcaption { color: #62717a; font-size: .8rem; line-height: 1.6; margin: .75rem .35rem .25rem; }a { color: #426c00; }
+</style>

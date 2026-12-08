@@ -1,0 +1,704 @@
+---
+title: "Voice AI Workbench on Jetson"
+description: "Talk to your Jetson, see turn-taking latency, and tune its responsiveness and character."
+category: "Applications"
+section: "Conversational AI"
+order: 1
+tags: ["multimodal", "speech-ai", "speaches", "gemma-4", "cosmos3", "nemotron", "asr", "tts", "realtime-api", "vlm", "webrtc", "jetson-orin", "jetson-thor"]
+isNew: true
+hero_image: "/images/tutorials/multi-modal-ai-studio/timeline-monitor.svg"
+hero_image_mode: "perspective"
+authors:
+  - name: "Chitoku YATO"
+    github: "tokk-nv"
+  - name: "Aditya Sahu"
+    github: "adsahu-nv"
+---
+
+import Note from '../../../components/admonition/Note.astro';
+import Tip from '../../../components/admonition/Tip.astro';
+import Warning from '../../../components/admonition/Warning.astro';
+import LatencyDiagram from '../../../components/tutorials/VoiceWorkbenchLatency.astro';
+import LatencyOptions from '../../../components/tutorials/VoiceWorkbenchLatencyOptions.astro';
+import Journey from '../../../components/tutorials/VoiceWorkbenchJourney.astro';
+import Pipeline from '../../../components/tutorials/VoiceWorkbenchPipeline.astro';
+import AudioJourney from '../../../components/tutorials/VoiceWorkbenchAudioJourney.astro';
+import Walkthrough from '../../../components/tutorials/VoiceWorkbenchVideo.astro';
+
+<div class="vaw-workshop">
+
+[Voice AI Workbench](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio) visualizes turn-taking latency across speech recognition, language-model generation, and speech synthesis. A correct answer can still feel slow when it arrives after a long pause. See where the wait happens, change one setting, and compare the result you hear.
+
+**Begin with the same Speaches setup on Orin Nano, AGX Orin, or AGX Thor.** Then choose how far you want to explore. The browser supplies your microphone and speaker; the models run on Jetson.
+
+<Journey />
+
+<Note title="Follow along with the released 0.2.0 application">
+  Install [voice-ai-workbench 0.2.0](https://pypi.org/project/voice-ai-workbench/0.2.0/). Formerly Multi-modal AI Studio (MMAS), it keeps the same repository and existing session formats. This guide uses public 0.2.0 controls. Full-duplex VoiceChat and dedicated voice-design/cloning controls belong to follow-up guides.
+</Note>
+
+## Before you start
+
+You need a supported Orin or Thor with a driver that supports CUDA 13 containers, Docker with the NVIDIA runtime, Python 3.11+, storage for images and models, and a Chromium-based browser with a microphone and speaker. Use a trusted local network.
+
+You can use a laptop browser while inference runs on Jetson. No USB microphone is needed for the first experience.
+
+## 1. Have your first conversation
+
+<div class="chapter-outcome"><span>YOUR GOAL</span><p>Ask a question, hear an answer, and interrupt the assistant while it is speaking.</p></div>
+<p class="chapter-rhythm">Goal → Prepare → Operate → Try → Compare</p>
+
+<Pipeline />
+
+### Prepare
+
+Set up the application and the two model services once. Speaches serves **Faster-Whisper tiny.en** and **Kokoro**; a separate llama.cpp container serves **Gemma 4 E2B**. This English starting point is shared by all three supported Jetsons.
+
+<details>
+<summary>Terminal setup: install the app and start the model services</summary>
+
+Install the wheel in an isolated environment. The matching source checkout supplies the backend launchers, which are not included in the wheel.
+
+```bash
+python3 -m venv ~/voice-workbench-venv
+source ~/voice-workbench-venv/bin/activate
+python -m pip install voice-ai-workbench==0.2.0
+voice-ai-workbench --version
+
+git clone --branch v0.2.0 --depth 1 \
+  https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio.git \
+  ~/voice-workbench-backends
+cd ~/voice-workbench-backends
+```
+
+Start speech and the LLM:
+
+```bash
+cd ~/voice-workbench-backends
+./scripts/speaches_speech.sh doctor
+./scripts/speaches_speech.sh start
+./scripts/speaches_speech.sh verify
+./scripts/gemma4_llm.sh doctor
+./scripts/gemma4_llm.sh start
+./scripts/gemma4_llm.sh verify
+```
+
+Wait for `Speech API smoke test passed` and the Gemma verification response before continuing. First image pulls, model downloads, and loading can take time. The speech API is at port 18080 and Gemma at port 8080.
+
+The speech launcher pins Speaches 0.9.0-rc.3. Use its **REST** path for this baseline; the public image has a concurrent Realtime limitation. Gemma uses Q4_K_S, a 2048-token context, hidden reasoning off, and no multimodal projector. See the [Speaches setup guide](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/setup_speaches_jetson.md) for defaults and configuration.
+
+On an 8 GB Orin Nano, stop unrelated GPU work and use the qualified 16 GB swap setup for transient CPU allocations during model loading. Swap does not expand GPU memory. Keep the default small models for the first conversation.
+
+If venv creation fails, install the matching OS venv package, such as `sudo apt install python3-venv`. Keep older MMAS installations in a separate environment; see the [upgrade instructions](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/development/releasing.md#upgrading-an-earlier-mmas-installation).
+
+</details>
+
+Add the [**Workshop assistant preset**](/code-samples/voice-ai-workbench/workshop-assistant.yaml) before opening the UI. This gives the first conversation its task card without editing System Prompt. It is a tutorial download, not a preset bundled in the published 0.2.0 wheel.
+
+<details>
+<summary>One-time setup: add the workshop preset</summary>
+
+On Jetson, save the preset inside your demo working directory's **presets/** folder. The installed application discovers it there and adds it to the preset dropdown.
+
+```bash
+mkdir -p ~/voice-workbench-demo/presets
+curl -fL https://www.jetson-ai-lab.com/code-samples/voice-ai-workbench/workshop-assistant.yaml \
+  -o ~/voice-workbench-demo/presets/workshop-assistant.yaml
+```
+
+The file uses the chapter 1 Speaches and Gemma endpoints, browser audio, and a short camera-bracket task card. Keep this working directory when you start the installed application.
+
+</details>
+
+### Operate
+
+Launch the installed application from your demo directory:
+
+```bash
+source ~/voice-workbench-venv/bin/activate
+cd ~/voice-workbench-demo
+voice-ai-workbench --preset speaches-jetson --port 8092
+```
+
+Open `https://JETSON_IP:8092`. On the first visit, verify that this is your own Jetson address, then use **Advanced → Proceed** for its self-signed development certificate. Allow the browser's device-access prompt. The exact wording depends on the browser; sound-only mode does not need a camera selected.
+
+<Walkthrough src="/images/tutorials/voice-ai-workbench/first-conversation.webm" poster="/images/tutorials/voice-ai-workbench/first-conversation.png" title="Open the workbench and have your first conversation" caption="Choose your preset and audio devices, then try a conversation and interruption." hasAudio captions="/images/tutorials/voice-ai-workbench/first-conversation.en.vtt" />
+
+1. In **Configuration → Preset**, choose **Workshop assistant — Speaches**. Its task card is already included; no System Prompt editing is needed here.
+2. In **Devices**, choose **Default (Browser)** for microphone and speaker. These belong to the computer displaying the page.
+3. Select **Check servers**. Confirm that ASR, LLM, and TTS are available, then select **START Session**.
+
+The workshop preset keeps **Start speaking before LLM finishes** off for this first baseline. On later visits, the certificate and permission prompts may no longer appear.
+
+<figure class="workshop-image"><img src="/images/tutorials/multi-modal-ai-studio/browser-devices.png" alt="Released 0.2.0 Devices tab with the browser microphone and speaker highlighted" loading="lazy" /><figcaption>Browser first: Jetson runs inference while your browser computer captures and plays audio. Server USB is an optional next step.</figcaption></figure>
+
+<AudioJourney />
+
+<details>
+<summary>Which microphone and speaker am I using?</summary>
+
+**Browser audio:** under **Devices**, select **Browser** for both microphone and speaker. Sound is captured and played by the laptop or PC displaying the Web UI, and travels to and from Jetson over WebRTC. The workbench and inference services still run on Jetson. This is the simplest way to tune models, prompts, and latency at your desk.
+
+**Jetson-local audio:** connect your USB microphone and speaker to Jetson, then select their **Server USB** entries under **Devices**. Capture and playback now happen on Jetson, such as when it is mounted on a robot. The browser can remain open as a control and monitoring interface; its microphone and speaker no longer supply this selected audio path. Input and output are separate selections, so check both.
+
+Start with browser audio, keep the configuration that works, then save a second preset for the robot's devices. Recheck levels, echo cancellation, background noise, and interruption with the actual microphone and speaker placement. Switching devices alone does not deploy navigation, motion control, or other robot capabilities.
+
+On Linux, the ALSA **Server USB** route uses `arecord` and `aplay` from `alsa-utils`; it does not require PyAudio. See the [0.2.0 device instructions](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/INSTALL.md#1-optional-device-system-dependencies) for other device types and experimental headless operation.
+
+</details>
+
+### Try
+
+Try a **Jarvis-style hands-free assistant**: your hands are busy fitting a small robot's camera bracket. The selected workshop preset already contains the short task card it needs.
+
+<details>
+<summary>Optional: inspect or adapt the workshop System Prompt</summary>
+
+```text
+You are a concise, friendly hands-free workshop assistant.
+The user is assembling a fictional tabletop robot's camera bracket.
+Use this task card as the source of truth for this demo:
+Step 1: Align the camera bracket with the two round holes on the base plate.
+Step 2: Insert two M3 screws by hand, leaving them loose.
+Step 3: Square the bracket, then tighten the two screws evenly with a hex key.
+Answer the actual question first. Normally give just one next step in one
+short sentence. When asked for all the steps, give all three in short
+conversational sentences. When interrupted with a new question, answer
+that question briefly instead of restarting the whole explanation.
+If asked to stop, acknowledge briefly and wait.
+Keep replies under 55 words. Speak plain English only: no markdown,
+bullet points, emojis or stage directions.
+Do not invent measurements, torque values or additional steps.
+If the task card does not contain the answer, say so briefly.
+This is a voice-only virtual demo: do not claim to see the workbench,
+inspect the assembly, move hardware or operate the robot.
+```
+
+The task card gives the model the facts needed to answer follow-up questions. It is an illustrative assembly task, not a real robot manufacturer's manual. This setup supplies reference instructions through the prompt; it does not fetch a manual or call robot tools.
+
+</details>
+
+
+
+Ask **“I'm holding the camera bracket. What do I do first?”**
+
+Then ask **“Walk me through all the steps.”**
+
+While the assistant is speaking, interrupt:
+
+**“Wait—what size screws do I need?”**
+
+**You have it working when:** your words appear, the reply uses the task card, and your interruption stops the walkthrough so the assistant can answer the screw question. The task card specifies **two M3 screws**.
+
+### Compare
+
+Repeat a question once after the first response. Notice the difference between initial model loading and a warm conversation. Stop the session so it appears in the **Sessions** sidebar. Keep this recording as your baseline for the next chapter.
+
+## 2. See and reduce the wait
+
+<div class="chapter-outcome"><span>YOUR GOAL</span><p>Use Turn-Taking Latency (TTL) and the timeline to find where the reply waits, then make one change and check whether the conversation feels better.</p></div>
+<p class="chapter-rhythm">Goal → Prepare → Operate → Try → Compare</p>
+
+<LatencyOptions />
+
+**TTL is the gap between your last word and the first reply sound.** Pick one experiment above, use the timeline to find its cause, and check the result you hear. Here is how the stages fit together:
+
+<LatencyDiagram />
+
+### Prepare
+
+Keep the chapter 1 models, prompt, voice, and browser devices. Ask the same question once to warm up the models, then record a few short turns in the same room. Read this baseline before choosing which setting to change.
+
+Use **“Tell me two things a home robot can help with.”** Keep the question fixed when you compare endpointing, input context, response length, or speech scheduling. When you end a session, reopen its recording from **Sessions**.
+
+### Operate: read one turn before tuning it
+
+Locate the user's final voice activity in **AUDIO**, then follow the ASR, LLM, and TTS lanes to the reply. The **TTL** band highlights an estimated waiting interval for that turn. Read that turn's value and boundaries before looking at the session average. Check the band against the user and reply waveforms before judging whether a smaller number represents a real improvement.
+
+<figure class="workshop-image"><a href="/images/tutorials/voice-ai-workbench-nvidia-speech.png"><img src="/images/tutorials/voice-ai-workbench-nvidia-speech.png" alt="A real recorded NVIDIA Speech session with conversation, waveforms and pipeline timing in the 0.2.0 workbench" loading="lazy" /></a><figcaption>Recorded-session review in 0.2.0. This real example uses Nemotron ASR → Gemma 4 E2B → Magpie; Speaches uses the same review controls. Its timing illustrates one session, not a controlled benchmark. Open the image for a larger view.</figcaption></figure>
+
+Look for these patterns:
+
+<div style="overflow-x: auto;">
+
+| What looks long? | What to investigate first |
+| --- | --- |
+| Silence wait before ASR finalization | End-of-speech VAD settings. A fast recognition model does not remove the deliberate wait for silence. |
+| ASR recognition/finalization | Recognition model, utterance length, and whether the backend can process speech as it arrives. |
+| LLM prefill / time before the first text | System Prompt, conversation history, model size, and optional image/video processing. |
+| LLM text generation | Answer length, output-token limit, and model decoding speed. |
+| TTS synthesis / time before first audio | Speech model, provider buffering, and resource contention. Also check whether TTS waits for all text or can start earlier. |
+
+</div>
+
+Use the end of the green user waveform and the beginning of the purple AI waveform to locate the waiting gap. The target is **first reply audio**. Find which parts lie on the path to that boundary, then choose a matching experiment below. When stages overlap, their bar lengths do not simply add up.
+
+<details>
+<summary>What does the released 0.2.0 timing actually measure?</summary>
+
+TTL describes the intended end-of-speech → first-reply-audio interval, but the available timing signals depend on the backend and audio path. In the REST pipeline, the stored calculation uses `user_speech_end` and `tts_first_audio`; the latter is emitted when the first TTS chunk is handled for output, before browser or speaker buffering is fully observed. The ASR path can backdate the speech-end event to the beginning of the confirmed silence.
+
+The timeline can also infer the speech boundary from input activity or recorded amplitude. Older or incomplete recordings use fallback estimates, so the drawn band and stored summary need not have identical boundaries. VAW 0.2.0 is an instrumented diagnostic view, not a guaranteed microphone-to-ear acoustic stopwatch. Inspect the waveforms and listen as well as reading the number.
+
+Keep the timeline's **User voice ≥** display threshold fixed across recordings: it affects the speech-boundary estimate. To change actual endpointing, use the ASR controls below. See the [released timeline implementation](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/src/multi_modal_ai_studio/core/timeline.py) and [speech pipeline](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/src/multi_modal_ai_studio/webui/voice_pipeline.py) for the event definitions.
+
+</details>
+
+### Try: choose one way to shorten the wait
+
+Start a **New Voice Chat** for each configuration and change only one setting. Keep your warm baseline recording to return to.
+
+#### A. Shorten the end-of-speech wait
+
+Open **ASR → Voice Activity Detection → Silence duration**. The REST adapter waits for this much trailing silence before submitting an utterance for transcription. That deliberate wait can be a substantial part of the gap even when the recognition model itself is fast.
+
+For a short, quiet-room trial, compare **700 ms with 500 ms**, keeping the model and thresholds unchanged. These are experiment settings, not universal recommendations. Ask the same question, then try a sentence with a natural pause in the middle.
+
+**Trade-off:** a shorter wait can start recognition sooner, but can split a thought before you have finished. A low TTL with missing words or frequent false interruptions is not an improvement.
+
+**Speech start/stop thresholds** affect quiet speech and background-noise detection. Tune them separately. **Speech padding** preserves audio from just before speech is detected; it is not the trailing-silence timer.
+
+<details>
+<summary>Locate Silence duration in the released UI</summary>
+
+<figure class="workshop-image"><a href="/images/tutorials/multi-modal-ai-studio/endpointing-controls.png"><img src="/images/tutorials/multi-modal-ai-studio/endpointing-controls.png" alt="0.2.0 ASR VAD controls showing the separate speech-padding and silence-duration settings" loading="lazy" /></a><figcaption>Silence duration is the trailing wait. Speech padding preserves audio before detected speech. The 500 ms value is an example trial setting.</figcaption></figure>
+
+</details>
+
+#### B. Reduce prefill and visual-input work
+
+If the long interval is before the **first LLM token**, first look at what you send to the model. In **LLM / VLM**, shorten **System Prompt** while retaining the task facts and instructions the assistant needs. For an independent question, try turning **Include conversation history** off. Test these changes separately.
+
+**Trade-off:** without history, a follow-up such as “What about the other one?” loses its context. Removing necessary instructions or a manual passage can make a fast answer less useful. Keep the context the task actually requires.
+
+With a VLM, image encoding and visual-token processing can also contribute before the first text appears; the LLM prefill bar may not isolate all of that work. Compare voice-only with **Enable Vision (VLM)** off when the question does not need sight. For a visual task, try fewer **Frames per Turn** or a lower image-width setting, one at a time. Check that small text, part orientation, or the relevant action remains understandable.
+
+#### C. Try a smaller or faster LLM
+
+If **LLM prefill** or **Generate text** dominates, compare another compatible LLM served through an OpenAI-compatible endpoint. A smaller model can reduce compute and memory pressure, but parameter count alone does not determine speed. Quantization, the inference engine, and Jetson resource contention also matter.
+
+In **LLM / VLM**, set the endpoint and model ID to the service you have actually started. Keep the task card, question, history, answer-length instruction, and TTS settings unchanged. Warm up both models before recording. The chapter 1 **Gemma 4 E2B** baseline is already small; this is an optional comparison when you have another model available, not a requirement to install a second model.
+
+**Trade-off:** check that the faster model still follows the task card, answers follow-up questions, and gives useful instructions. A quick but incorrect reply is not a better assistant.
+
+#### D. Generate less text
+
+If **Generate text** is long, ask for the amount of speech the task needs: for example, “Give me only the next step, in one short sentence.” Then try a lower **LLM / VLM → Max Tokens** limit as a separate change. The limit is a cap, not a request to make every answer that long; setting it too low can cut a sentence off.
+
+**Trade-off:** shorter replies may omit useful detail. With TTS waiting for the whole response, shortening generation can move first audio earlier. If speech already begins while text is being generated, shortening the later text may reduce the total answer duration without reducing TTL. Check the actual first-audio boundary in both cases.
+
+#### E. Overlap TTS with text generation
+
+Open **TTS** and enable **Start speaking before LLM finishes**. VAW sends usable text chunks to TTS while the LLM is still generating. Begin with **Units before first speech** at its default, then compare a smaller value as a separate test.
+
+<Walkthrough src="/images/tutorials/multi-modal-ai-studio/latency-controls.webm" poster="/images/tutorials/multi-modal-ai-studio/early-tts.png" title="Find the silence timer and early-TTS controls" caption="Tune the silence timeout and start speaking before the LLM finishes." />
+
+Compare the same question with the checkbox **off and on**. Look for TTS work beginning before the LLM bar finishes, and compare the first-audio boundary. Then listen to the whole answer.
+
+**Trade-off:** small text chunks can change pronunciation, rhythm, or prosody. If synthesis cannot keep up, playback may pause between chunks. Native waveform streaming depends on the TTS service; this checkbox alone does not provide it.
+
+#### F. Play audio while TTS is still synthesizing
+
+**VAW already forwards incoming audio chunks progressively.** It does this with **Start speaking before LLM finishes** both off and on. That checkbox controls when text is sent to TTS; it does not switch between incremental audio playback and waiting for all synthesized audio.
+
+The remaining question is whether the TTS service actually produces and sends audio before the whole text chunk has been synthesized. HTTP chunks or Realtime audio events alone do not prove this. In the current Magpie path, audio is generated at phrase level. A provider that needs its own streaming request option also needs a matching adapter.
+
+**An integration pitfall worth demonstrating:** a server, proxy, or client can collect the entire audio result before handing it to the next stage, losing the benefit of a streaming model. The card compares that all-audio buffering strategy with progressive forwarding. VAW 0.2.0 has no “wait for all TTS audio” setting; deliberately introducing such buffering would be a separate diagnostic comparison, not an existing UI control.
+
+To isolate this effect, keep early TTS off and use the same fixed text and model. Compare the service's time to first PCM with synthesis completion, then inspect and listen to the first reply sound. The VAW TTS bar alone does not establish the server's synthesis-completion time. Some initial playback buffering is useful to prevent gaps; the issue here is unnecessarily waiting for the entire result.
+
+#### G. Compare ASR models
+
+If recognition remains long after the silence wait, try another supported ASR model and set its matching endpoint, model ID, and language under **ASR**. Keep endpointing parameters, the question, and the LLM/TTS services fixed. Compare transcript accuracy, language support, and interruption recovery as well as latency.
+
+REST normally submits a completed utterance. A model-native streaming ASR can process audio while you speak, but switching to WebSocket transport alone does not establish that behavior. The NVIDIA speech setup below offers another recognition path; this guide does not claim a measured REST-versus-Realtime speedup.
+
+#### H. Compare TTS models
+
+If the wait is mostly before first audio, compare another supported TTS service under **TTS**, with its matching model ID, voice, and sample rate. Use the same fixed reply text, and keep the LLM and early-TTS settings unchanged. Changing the speaker voice within one model is a separate experiment from changing the synthesis model.
+
+Measure time to first audio and whether synthesis keeps up with playback. Listen for naturalness, pronunciation, and gaps. A model can finish an utterance faster overall while still taking longer to produce its first audible samples. Keep model choice separate from experiment F's buffering behavior.
+
+#### I. Explore a speech-to-speech model
+
+An integrated model such as **NVIDIA Nemotron VoiceChat** offers another architecture: audio enters and audio comes back through one conversation model, with full-duplex turn taking and interruption. Explore this after you understand the separate ASR → LLM → TTS pipeline.
+
+This requires the matching VoiceChat backend and a VAW version with its full-duplex adapter; selecting its name in an ordinary ASR or TTS field does not create that integration. The first three chapters' released 0.2.0 path remains independently usable.
+
+Repeat the same short conversation and interruption, then compare first-reply sound, overlapping speech, and recovery. The integrated model's internal stages are not interchangeable with the separate ASR/LLM/TTS timing lanes. Speech-to-speech is a conversation-design option, not a guarantee of lower TTL; the small diagram deliberately keeps the reply boundary unchanged.
+
+### Compare: keep the quicker result only if it works better
+
+For each configuration, check:
+
+- **Where did the gap shrink?** Compare the same turn boundaries and lane pattern, not just an average.
+- **Was the whole question preserved?** Include a quiet word and a mid-sentence pause.
+- **Did the answer stay useful and sound natural?** Listen for clipped words, awkward chunk boundaries, and playback gaps.
+- **Does interruption still recover?** Ask a new question while the assistant speaks.
+
+Save the configuration and a recording together. You have completed this chapter when you can point to the delay you changed and explain the trade-off you accepted. The next chapter uses those same comparison skills to build a character.
+
+## 3. Give it a character
+
+<div class="chapter-outcome"><span>YOUR GOAL</span><p>Make the same model behave like a robot guide, save the configuration, and compare two recorded conversations.</p></div>
+<p class="chapter-rhythm">Goal → Prepare → Operate → Try → Compare</p>
+
+### Prepare
+
+Keep the services from the first two chapters running. Start a **New Voice Chat** before changing settings. Use the same question and the same audio devices so you can hear the effect of one change.
+
+### Operate
+
+Open **LLM / VLM → System Prompt**. Keep the workshop task card if you are using it, and change only the speaking-style instructions. For example:
+
+```text
+You are an upbeat robot guide.
+Answer the question first. Use one or two short sentences,
+with occasional gentle humor. Speak plain English without markdown.
+```
+
+<Walkthrough src="/images/tutorials/multi-modal-ai-studio/character-prompt.webm" poster="/images/tutorials/multi-modal-ai-studio/character-prompt.png" title="Set a character and save its preset" caption="Give your assistant a personality and save it as a preset." />
+
+<details>
+<summary>Open a close-up of System Prompt</summary>
+
+<figure class="workshop-image"><a href="/images/tutorials/multi-modal-ai-studio/prompt-detail.png"><img src="/images/tutorials/multi-modal-ai-studio/prompt-detail.png" alt="System Prompt field in the released 0.2.0 LLM / VLM tab" loading="lazy" /></a><figcaption>The System Prompt describes the character's behavior. Open the image to inspect the controls at full size.</figcaption></figure>
+
+</details>
+
+Use the **plus button beside Preset**, enter a name such as **Curious robot demo**, and save it. The prompt controls the assistant's behavior and wording; the **TTS voice** selector chooses its speaker. Try another available Kokoro voice as a separate experiment.
+
+### Try
+
+Ask **“What can you help me explore today?”** in a new session. Repeat it with your original prompt, then with the robot-guide prompt.
+
+**You have it working when:** the responses follow the new style, and choosing your saved preset restores that configuration.
+
+### Compare
+
+Stop each session and reopen it from the left sidebar. Read the transcript, inspect the speech and playback lanes, and compare time to first audio and recovery after interruption. Keep answers similarly short when comparing voices.
+
+Use the recorded-session view from chapter 2 to compare the original and character prompts. Keep any task facts identical so the comparison changes personality rather than knowledge.
+
+Change one item at a time: **prompt → speaker voice → early TTS**. The early-TTS setting can start speaking before the LLM finishes, but short text chunks may change prosody or introduce playback gaps. Compare it with the setting off.
+
+<details>
+<summary>Move from your laptop's audio to the robot's USB devices</summary>
+
+Connect a microphone and speaker to Jetson and select the **Server USB** devices under **Devices**. On Linux, the ALSA path uses `arecord` and `aplay`; install `alsa-utils` if those commands are missing. This path does not require PyAudio.
+
+Save a separate preset for the robot's devices. Recheck microphone level, playback, echo cancellation, and interruption in the real acoustic setup. See the [0.2.0 device instructions](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/INSTALL.md#1-optional-device-system-dependencies) for other device types and experimental headless operation.
+
+</details>
+
+## 4. Explore NVIDIA speech on Thor
+
+<div class="chapter-outcome"><span>YOUR GOAL · AGX THOR</span><p>Keep the LLM fixed, replace recognition and synthesis, and compare the feel of a different speech pipeline.</p></div>
+<p class="chapter-rhythm">Goal → Prepare → Operate → Try → Compare</p>
+
+<Pipeline nvidia />
+
+### Prepare
+
+Use **Nemotron 3.5 ASR** and **Magpie multilingual v2607** on AGX Thor. The ASR checkpoint is <code class="break-all">nvidia/nemotron-3.5-asr-streaming-0.6b</code>, with a Parakeet-family cache-aware encoder. Keep the chapter 1 Gemma service running for the first comparison.
+
+<details>
+<summary>Terminal setup: switch speech services and verify them</summary>
+
+Stop the workbench with **Ctrl+C**. Stop the Speaches service you started, leaving Gemma available. Build and start the independent NVIDIA speech services:
+
+```bash
+cd ~/voice-workbench-backends
+./scripts/speaches_speech.sh stop
+./scripts/nvidia_open_models_speech.sh doctor
+./scripts/nvidia_open_models_speech.sh build
+./scripts/nvidia_open_models_speech.sh start
+./scripts/nvidia_open_models_speech.sh verify
+```
+
+The first build and model downloads can take time. This launcher manages speech only, exposing ASR at port 8081 and TTS at port 8082. It does not install the Riva SDK or start an LLM. Model and container licenses are separate; consult the [NVIDIA speech guide](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/setup_open_models_jetson.md) for revisions and requirements.
+
+</details>
+
+### Operate
+
+Connect the NVIDIA speech preset to the same Gemma endpoint:
+
+```bash
+source ~/voice-workbench-venv/bin/activate
+cd ~
+voice-ai-workbench \
+  --preset nvidia-open-models-realtime-speech-jetson \
+  --llm-api-base http://localhost:8080/v1 \
+  --llm-model gemma-4-e2b \
+  --llm-max-tokens 256 \
+  --port 8092
+```
+
+Open the workbench and check the three servers. Keep **Browser** microphone and speaker. In **LLM / VLM**, use the same System Prompt and early-TTS setting as your baseline; switching presets loads their saved defaults. Under **TTS**, match **Start speaking before LLM finishes** to the recording you compare against (off for the chapter 1 baseline), then select a voice available from Magpie. The preset's default is **Sofia**.
+
+### Try
+
+Repeat **“What is one plus one?”**, then **“Explain the history of robotics.”** Watch for partial recognition while you speak. Interrupt a longer answer with **“Stop. What is two plus two?”**
+
+**You have it working when:** Nemotron produces recognition results, Magpie audio is audible, and the session can be reopened for comparison with chapter 1.
+
+### Compare
+
+Compare recognition, voice quality, first audio, and interruption recovery using the same prompt and LLM. A different voice model may change the assistant's perceived personality even with the same system prompt.
+
+<Note title="Two different meanings of streaming">
+  Nemotron Realtime ASR can return partial transcripts while you speak. Magpie's current adapter sends PCM for completed text chunks; its model path is phrase-level generation. Early TTS is another, separate text-chunking choice. Evaluate each change independently.
+</Note>
+
+<details>
+<summary>Go further on Thor: add Cosmos3-Edge and image understanding</summary>
+
+After the speech comparison works, replace Gemma with the **Cosmos3-Edge Reasoner** and add one camera frame per turn. This changes the LLM/VLM as a separate experiment.
+
+#### Serve the Reasoner
+
+Stop the Gemma service you no longer need with `./scripts/gemma4_llm.sh stop`. Use the **vLLM Reasoner** deployment, not the vLLM-Omni Generator / Action deployment, on the [Cosmos3-Edge model page](/models/cosmos3-edge/). The following evaluated ARM64 image and model revision provide a reproducible starting point. Single-session settings shorten the context and leave shared-GPU memory for ASR and TTS; port 18087 also avoids replacing an existing E2B server:
+
+```bash
+sudo docker run -it --rm --init --pull always \
+  --runtime=nvidia --network host \
+  -e PYTORCH_CUDA_ALLOC_CONF=backend:cudaMallocAsync \
+  -v $HOME/.cache/huggingface:/root/.cache/huggingface \
+  --entrypoint "" \
+  vllm/vllm-openai:cosmos3@sha256:34094f070375eb5328e302af58737a8928ba5d55ff9fa196a4b7cf5fb85edcc4 \
+  vllm serve nvidia/Cosmos3-Edge \
+    --revision 5b590285c565623fb8a47c123708d27866b0564a \
+    --host 127.0.0.1 --port 18087 \
+    --trust-remote-code --dtype bfloat16 \
+    --max-model-len 4096 --max-num-seqs 1 \
+    --gpu-memory-utilization 0.15 --kv-cache-memory-bytes 1073741824 --enforce-eager \
+    --limit-mm-per-prompt '{"image":1,"video":0}' \
+    --mm-processor-kwargs '{"do_resize":true,"min_pixels":4096,"max_pixels":262144}'
+```
+
+Keep this terminal running. From another terminal, verify the model API:
+
+```bash
+curl --fail http://localhost:18087/v1/models
+```
+
+Warm up a short text response before starting voice. Model discovery alone does not test inference, and the first text or image request can include substantial initialization and kernel-compilation latency:
+
+```bash
+curl --fail --show-error --max-time 180 \
+  http://localhost:18087/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "nvidia/Cosmos3-Edge",
+    "messages": [{"role": "user", "content": "What is one plus one? Answer briefly."}],
+    "max_tokens": 32,
+    "chat_template_kwargs": {"enable_thinking": false}
+  }'
+```
+
+Wait for the answer, not just an HTTP connection. Warm up an image question too when enabling vision, then compare latency on subsequent turns.
+
+The model page is the reference for supported engines and hardware. This conservative single-session recipe uses asynchronous CUDA allocation, a 1 GiB KV-cache budget, and eager execution; it is not a peak-throughput benchmark or a claim that the same vLLM configuration fits an 8 GB Orin Nano. The KV budget is not a cap on total process memory. Do not start multiple full-size LLM servers unnecessarily.
+
+#### Connect the workbench
+
+Activate the installed application environment, then run it from outside the backend checkout:
+
+```bash
+source ~/voice-workbench-venv/bin/activate
+cd ~
+voice-ai-workbench \
+  --preset nvidia-open-models-realtime-speech-jetson \
+  --llm-api-base http://localhost:18087/v1 \
+  --llm-model nvidia/Cosmos3-Edge \
+  --llm-max-tokens 128 \
+  --port 8092
+```
+
+Open `https://<JETSON_IP>:8092` on a trusted network. Select the browser microphone and speaker for the first test. The NVIDIA preset retains the speech models and supplies <code class="break-all">chat_template_kwargs.enable_thinking=false</code> in **Extra Request Body**; Cosmos3-Edge otherwise enables thinking by default. In **LLM / VLM**, leave **Enable reasoning (chain-of-thought) through user prompt** off and use a short spoken-answer system prompt. That checkbox adds an application prompt; it is not a substitute for the server-side request setting. In **TTS**, turn **Start speaking before LLM finishes** off for the first baseline, then evaluate overlap separately.
+
+Try “What is one plus one?”, followed by “Explain the history of robotics.” While the assistant is speaking, say “Stop, what is two plus two?” Confirm that the old audio stops, the new answer is audible, and the saved session reopens correctly.
+
+For the file-based speech baseline, change only `--preset` to `nvidia-open-models-speech-jetson` and keep the same Cosmos endpoint and model overrides. This compares REST endpointing with native Realtime ASR without changing the LLM.
+
+<Note title="What streams in this configuration">
+  Nemotron Realtime ASR uses its cache-aware streaming model and can return partial transcripts while you speak. Magpie's Realtime adapter returns PCM delta events for completed text chunks; the current model path is phrase-level generation, not model-native incremental waveform synthesis. The workbench's early-TTS setting is a separate text-chunking choice.
+</Note>
+
+#### Add vision after voice works
+
+Enable vision under **Configuration → LLM / VLM**, select a browser camera under **Devices**, and begin with one small frame per turn. Ask a question whose answer depends on what the camera sees, then change the scene and repeat. See the [vision setup guide](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/vlm_guide.md) for optional camera dependencies and frame settings.
+
+This is a voice-and-vision assistant, not a robot control policy. Cosmos3's action-generation capabilities require a different serving path and embodiment-specific integration; the workbench does not turn a spoken answer into safe robot motion.
+
+</details>
+
+<div class="future-paths"><strong>Where this journey goes next</strong><p>Follow-up guides can explore natural Full-duplex conversations with Nemotron VoiceChat, then creating and cloning voices with Qwen3-TTS. These require the matching application and backend releases; dedicated controls are outside this released 0.2.0 walkthrough.</p></div>
+
+## Reference and next experiments
+
+<details>
+<summary>Other speech models, languages, and streaming limits</summary>
+
+The services are independent. Keep the same input, room, and device settings, change one backend at a time, and compare recognition accuracy, first-text latency, first-audio latency, playback gaps, and recovery after interruption.
+
+- **Multilingual Whisper:** the Orin quick start's `tiny.en` is English-only. For a multilingual comparison, download `Systran/faster-whisper-small` into Speaches, reload the ASR model list, and select the matching input language. Larger variants such as `large-v3-turbo` are comparison candidates, not guaranteed latency improvements.
+- **Gemma:** keep E2B as the small text baseline, or compare [Gemma 4 12B](/models/gemma4-12b/) with its matching multimodal projector for image understanding. The E2B quick start deliberately disables the projector; enabling vision requires a vision-capable serving configuration as well as the workbench setting.
+- **Qwen3-TTS:** [1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) can be served through an OpenAI-compatible speech endpoint, for example with [vLLM-Omni](https://docs.vllm.ai/projects/vllm-omni/en/latest/). Select **OpenAI REST API**, the model endpoint, and a supported voice such as `ryan`. Start without early TTS, then compare overlap.
+
+<Note title="Qwen3-TTS streaming and future voice controls">
+  In the evaluated vLLM-Omni setup, an explicit provider streaming request returned PCM before synthesis finished. VAW 0.2.0's generic REST adapter does not send that provider-specific `stream` field, and the same server buffered that request. Do not attribute native streaming timing to the released application. Dedicated instructions, VoiceDesign, and reference-voice cloning controls remain separate 0.3.0 development work.
+</Note>
+
+For model installation and lifecycle details, see the [Speaches guide](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/setup_speaches_jetson.md) and [NVIDIA open speech guide](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/setup_open_models_jetson.md).
+
+</details>
+
+<details>
+<summary>REST versus Realtime ASR, including Speaches limitations</summary>
+
+The default `speaches-jetson` preset uses REST transcription and speech APIs. The workbench detects speech boundaries locally and sends each completed utterance as a WAV request. Its Realtime ASR adapter instead sends microphone audio over a WebSocket and consumes the backend's speech-boundary and transcription events. Realtime ASR does not require Realtime TTS; the Speaches Realtime ASR preset keeps Kokoro on the REST speech API.
+
+<Warning title="Speaches Realtime evaluation">
+  Concurrent ASR, LLM, and TTS testing on Orin Nano exposed errors and delayed interruption with the pinned public Speaches 0.9.0-rc.3 image. Follow-up tests passed with a locally corrected backend, but that corrected image is not yet published. Updating Voice AI Workbench alone does not install those server fixes. Keep the REST preset for the recommended public quick start; the Realtime command below is an optional diagnostic path, not equivalent qualification of the public image.
+</Warning>
+
+To evaluate the Realtime ASR path against a suitable backend, stop the current workbench process with **Ctrl+C** in its terminal, then restart it with the alternate preset. Keep the model services running:
+
+```bash
+cd ~
+voice-ai-workbench --preset speaches-realtime-asr-jetson --port 8092
+```
+
+Speaches emits Realtime session and speech-boundary events, then transcribes each completed speech segment with Faster-Whisper. This is not token-by-token model-native Faster-Whisper decoding, so partial transcript deltas may not be available.
+
+</details>
+
+### Stop and restart the demo
+
+Stop the foreground workbench process with **Ctrl+C** in its terminal. Closing the browser or ending a conversation does not stop the model services. Stop only the services you started for this tutorial.
+
+For the common Speaches + Gemma path:
+
+```bash
+cd ~/voice-workbench-backends
+./scripts/gemma4_llm.sh stop
+./scripts/speaches_speech.sh stop
+```
+
+For the NVIDIA speech path, stop speech and the Gemma service you started. If you chose the optional Cosmos server instead, stop its foreground process with **Ctrl+C**:
+
+```bash
+cd ~/voice-workbench-backends
+./scripts/nvidia_open_models_speech.sh stop
+./scripts/gemma4_llm.sh stop
+```
+
+The launcher stop commands preserve the model caches. Use the corresponding `start` and `verify` commands above when you return to the demo.
+
+### Troubleshooting
+
+<details>
+<summary>Speaches reports <code>No models found</code></summary>
+
+Confirm the service and installed models, then rerun the idempotent start command if either starter model is missing:
+
+```bash
+cd ~/voice-workbench-backends
+./scripts/speaches_speech.sh status
+./scripts/speaches_speech.sh models
+./scripts/speaches_speech.sh start
+```
+
+</details>
+
+<details>
+<summary>Gemma or Kokoro fails to load on an 8 GB Orin Nano</summary>
+
+Stop unrelated GPU containers, keep the default tiny ASR model and 2048-token Gemma context, and confirm that swap is active:
+
+```bash
+docker ps
+free -h
+swapon --show
+```
+
+The recommended configuration was qualified with a 16 GB swap file. Swap helps with transient CPU allocations during loading, but it does not increase GPU memory. If memory pressure continues, use a smaller OpenAI-compatible LLM while keeping the same speech service.
+
+</details>
+
+<details>
+<summary><code>voice-ai-workbench: command not found</code></summary>
+
+Activate the Python virtual environment before launching:
+
+```bash
+source ~/voice-workbench-venv/bin/activate
+voice-ai-workbench --help
+```
+
+</details>
+
+<details>
+<summary>Port <code>8092</code> is already in use</summary>
+
+Identify the listener before stopping anything:
+
+```bash
+ss -ltnp 'sport = :8092'
+```
+
+If it is your existing workbench process, stop it with **Ctrl+C** in its terminal. Otherwise, leave that service running and choose another port, for example `voice-ai-workbench --preset speaches-jetson --port 8101`, from outside the backend checkout.
+
+</details>
+
+<details>
+<summary>vLLM fails to start because ports are busy</summary>
+
+Use an unused port, such as `--port 18087` in the Thor example, and match it in the workbench's LLM API base URL. Check `docker ps` and `ss -ltnp` before stopping an existing service.
+
+</details>
+
+<details>
+<summary>Browser cannot access the microphone or camera</summary>
+
+Make sure you opened the HTTPS URL:
+
+```text
+https://<JETSON_IP>:8092
+```
+
+Verify the Jetson address before accepting its self-signed development certificate, then allow browser permissions for microphone and camera.
+
+</details>
+
+<details>
+<summary>ASR does not resume after being muted for a long time</summary>
+
+The ASR stream can time out if it stops receiving audio for an extended period. Stop the session with the red button, then start a fresh session.
+
+</details>
+
+<details>
+<summary>GPU memory is not released after stopping vLLM</summary>
+
+Check whether another model process or container is still running:
+
+```bash
+docker ps
+free -h
+```
+
+Stop only the model services you no longer need. Linux page-cache reclamation does not release memory held by a live inference process; do not use `vm.drop_caches` as a GPU-memory fix.
+
+</details>
+
+### Keep exploring
+
+- [Speaches setup and lifecycle](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/setup_speaches_jetson.md)
+- [NVIDIA open speech models](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/setup_open_models_jetson.md)
+- [Speech API backend matrix](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/blob/v0.2.0/docs/api_backends.md)
+- [0.2.0 release notes and qualification](https://github.com/NVIDIA-AI-IOT/multi_modal_ai_studio/releases/tag/v0.2.0)
+
+</div>

@@ -5,7 +5,7 @@ author: "NVIDIA AI-IOT"
 date: "2026-02-09"
 origin: "nvidia"
 source: "NVIDIA"
-link: "https://www.jetson-ai-lab.com/tutorials/multi-modal-ai-studio/"
+link: "https://www.jetson-ai-lab.com/tutorials/voice-ai-workbench/"
 image: "/images/tutorials/voice-ai-workbench-nvidia-speech.png"
 featured: false
 jetson: ["Jetson Orin Nano", "Jetson AGX Orin", "Jetson Thor"]

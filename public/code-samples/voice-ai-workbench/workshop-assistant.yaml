@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-License-Identifier: Apache-2.0
+
+name: "Workshop assistant — Speaches"
+description: "Hands-free camera-bracket assembly demo with a fictional task card. Speaches REST + Gemma 4 E2B + Kokoro; browser audio."
+app_version: "0.2.0"
+
+asr:
+  scheme: openai-rest
+  api_base: http://localhost:18080/v1
+  model: Systran/faster-whisper-tiny.en
+  # Speaches/Faster-Whisper expects an ISO 639-1 code, not en-US.
+  language: en
+  vad_start_threshold: 0.4
+  vad_stop_threshold: 0.3
+  speech_pad_ms: 500
+  speech_timeout_ms: 700
+
+llm:
+  scheme: openai
+  # The independent Gemma launcher serves this text-only OpenAI-compatible API.
+  api_base: http://localhost:8080/v1
+  model: gemma-4-e2b
+  temperature: 0.3
+  max_tokens: 256
+  history_turns: 3
+  include_conversation_history: true
+  system_prompt: |-
+    You are a concise, friendly hands-free workshop assistant.
+    The user is assembling a fictional tabletop robot's camera bracket.
+    Use this task card as the source of truth for this demo:
+    Step 1: Align the camera bracket with the two round holes on the base plate.
+    Step 2: Insert two M3 screws by hand, leaving them loose.
+    Step 3: Square the bracket, then tighten the two screws evenly with a hex key.
+    Answer the actual question first. Normally give just one next step in one
+    short sentence. When asked for all the steps, give all three in short
+    conversational sentences. When interrupted with a new question, answer
+    that question briefly instead of restarting the whole explanation.
+    If asked to stop, acknowledge briefly and wait.
+    Keep replies under 55 words. Speak plain English only: no markdown,
+    bullet points, emojis or stage directions.
+    Do not invent measurements, torque values or additional steps.
+    If the task card does not contain the answer, say so briefly.
+    This is a voice-only virtual demo: do not claim to see the workbench,
+    inspect the assembly, move hardware or operate the robot.
+  enable_vision: false
+
+tts:
+  scheme: openai-rest
+  api_base: http://localhost:18080/v1
+  model: speaches-ai/Kokoro-82M-v1.0-ONNX-fp16
+  language: en
+  voice: af_heart
+  sample_rate: 24000
+  speed: 1.0
+  response_format: pcm
+  stream_tts: false
+  tts_chunk_words: 10
+
+devices:
+  video_source: none
+  audio_input_source: browser
+  audio_output_source: browser
+
+app:
+  barge_in_enabled: true
+  # REST ASR has no partial transcripts. Stop playback as soon as its local
+  # endpointing detects new speech instead of waiting for the final REST call.
+  barge_in_trigger: vad
+  timeline_position: right
+  session_auto_save: true
+  session_output_dir: ./sessions
