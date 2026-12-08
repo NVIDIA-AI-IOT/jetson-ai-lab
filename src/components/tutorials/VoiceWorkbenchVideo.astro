@@ -9,7 +9,7 @@ const { src, poster, title, caption, hasAudio = false, captions } = Astro.props;
     {captions && <track kind="captions" src={captions} srclang="en" label="English" default />}
     Your browser does not support embedded video. <a href={src}>Download the walkthrough.</a>
   </video>
-  <figcaption>{caption} <a href={src}>Open video separately ↗</a></figcaption>
+  <figcaption>{caption} <a href={src}>Open video ↗</a></figcaption>
 </figure>
 <style>
   .workbench-video { margin: 1.5rem 0; padding: .65rem; border: 1px solid #dce4e9; border-radius: 16px; background: #f8fafc; }

@@ -122,7 +122,7 @@ voice-ai-workbench --preset speaches-jetson --port 8092
 
 Open `https://JETSON_IP:8092`. On the first visit, verify that this is your own Jetson address, then use **Advanced → Proceed** for its self-signed development certificate. Allow the browser's device-access prompt. The exact wording depends on the browser; sound-only mode does not need a camera selected.
 
-<Walkthrough src="/images/tutorials/voice-ai-workbench/first-conversation.webm" poster="/images/tutorials/voice-ai-workbench/first-conversation.png" title="Open the workbench and have your first conversation" caption="From certificate and microphone permissions to choosing the Workshop preset, browser devices, and a short conversation with interruption. User speech is synthesized with Magpie; replies use Gemma and Kokoro." hasAudio captions="/images/tutorials/voice-ai-workbench/first-conversation.en.vtt" />
+<Walkthrough src="/images/tutorials/voice-ai-workbench/first-conversation.webm" poster="/images/tutorials/voice-ai-workbench/first-conversation.png" title="Open the workbench and have your first conversation" caption="Choose your preset and audio devices, then try a conversation and interruption." hasAudio captions="/images/tutorials/voice-ai-workbench/first-conversation.en.vtt" />
 
 1. In **Configuration → Preset**, choose **Workshop assistant — Speaches**. Its task card is already included; no System Prompt editing is needed here.
 2. In **Devices**, choose **Default (Browser)** for microphone and speaker. These belong to the computer displaying the page.
@@ -291,7 +291,7 @@ If **Generate text** is long, ask for the amount of speech the task needs: for e
 
 Open **TTS** and enable **Start speaking before LLM finishes**. VAW sends usable text chunks to TTS while the LLM is still generating. Begin with **Units before first speech** at its default, then compare a smaller value as a separate test.
 
-<Walkthrough src="/images/tutorials/multi-modal-ai-studio/latency-controls.webm" poster="/images/tutorials/multi-modal-ai-studio/early-tts.png" title="Find the silence timer and early-TTS controls" caption="Adjust silence duration and find the early-TTS checkbox. Silent settings walkthrough." />
+<Walkthrough src="/images/tutorials/multi-modal-ai-studio/latency-controls.webm" poster="/images/tutorials/multi-modal-ai-studio/early-tts.png" title="Find the silence timer and early-TTS controls" caption="Tune the silence timeout and start speaking before the LLM finishes." />
 
 Compare the same question with the checkbox **off and on**. Look for TTS work beginning before the LLM bar finishes, and compare the first-audio boundary. Then listen to the whole answer.
 
@@ -357,7 +357,7 @@ Answer the question first. Use one or two short sentences,
 with occasional gentle humor. Speak plain English without markdown.
 ```
 
-<Walkthrough src="/images/tutorials/multi-modal-ai-studio/character-prompt.webm" poster="/images/tutorials/multi-modal-ai-studio/character-prompt.png" title="Set a character and save its preset" caption="Change System Prompt, then save a named preset with the plus button. Silent settings walkthrough." />
+<Walkthrough src="/images/tutorials/multi-modal-ai-studio/character-prompt.webm" poster="/images/tutorials/multi-modal-ai-studio/character-prompt.png" title="Set a character and save its preset" caption="Give your assistant a personality and save it as a preset." />
 
 <details>
 <summary>Open a close-up of System Prompt</summary>
