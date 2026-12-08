@@ -7,7 +7,7 @@ origin: "community"
 source: "GitHub"
 link: "https://github.com/obiedeh/physical-ai-safety-observability"
 image: "https://github.com/obiedeh/physical-ai-safety-observability/raw/main/results/samples/ultralytics-ppe-nov2026-298.jpg"
-video: "https://www.youtube.com/watch?v=bXhttNSlDP0"
+video: "https://www.youtube.com/embed/bXhttNSlDP0"
 featured: false
 jetson: ["Jetson Thor"]
 tags: ["Physical AI", "Industrial Safety", "Cosmos", "VLM", "Edge AI"]
