@@ -1,0 +1,62 @@
+---
+// Every width is illustrative. No benchmark data or speedup claim is encoded here.
+type Span = [number,number];
+type Run = { vad:Span; asr:Span; prefill:Span; generate:Span; tts:Span[]; audio:number };
+const before:Run = {vad:[46,80],asr:[80,98],prefill:[98,126],generate:[126,210],tts:[[210,254]],audio:254};
+const options = [
+ {id:'a-shorten-the-end-of-speech-wait',letter:'A',title:'Confirm silence sooner',description:'Reduce the trailing silence wait before ASR.',focus:'ASR endpointing',run:{vad:[46,64],asr:[64,82],prefill:[82,110],generate:[110,194],tts:[[194,238]],audio:238}},
+ {id:'b-reduce-prefill-and-visual-input-work',letter:'B',title:'Send less context',description:'Trim prompts, history, or unneeded visual input.',focus:'LLM prefill',run:{vad:[46,80],asr:[80,98],prefill:[98,110],generate:[110,194],tts:[[194,238]],audio:238}},
+ {id:'c-try-a-smaller-or-faster-llm',letter:'C',title:'Use a faster LLM',description:'Compare a smaller or faster compatible model.',focus:'LLM model choice',run:{vad:[46,80],asr:[80,98],prefill:[98,118],generate:[118,172],tts:[[172,216]],audio:216}},
+ {id:'d-generate-less-text',letter:'D',title:'Keep the answer short',description:'Ask for one next step instead of a long explanation.',focus:'LLM generation',run:{vad:[46,80],asr:[80,98],prefill:[98,126],generate:[126,164],tts:[[164,208]],audio:208}},
+ {id:'e-overlap-tts-with-text-generation',letter:'E',title:'Send text to TTS sooner',description:'Synthesize the first text chunk while the LLM continues.',focus:'LLM → TTS overlap',run:{vad:[46,80],asr:[80,98],prefill:[98,126],generate:[126,210],tts:[[156,200],[204,254]],audio:200}},
+ {id:'f-play-audio-while-tts-is-still-synthesizing',letter:'F',title:'Keep audio streaming',description:'Avoid buffering the whole reply before playback.',focus:'TTS → playback overlap',badge:'Integration check',run:{vad:[46,80],asr:[80,98],prefill:[98,126],generate:[126,210],tts:[[210,254]],audio:225}},
+ {id:'g-compare-asr-models',letter:'G',title:'Change the ASR model',description:'Compare recognition speed, accuracy, and streaming.',focus:'ASR model choice',run:{vad:[46,80],asr:[80,88],prefill:[88,116],generate:[116,200],tts:[[200,244]],audio:244}},
+ {id:'h-compare-tts-models',letter:'H',title:'Change the TTS model',description:'Compare time to first audio and voice quality.',focus:'TTS model choice',run:{vad:[46,80],asr:[80,98],prefill:[98,126],generate:[126,210],tts:[[210,235]],audio:235}},
+ {id:'i-explore-a-speech-to-speech-model',letter:'I',title:'Try speech-to-speech',description:'Explore an integrated model such as Nemotron VoiceChat.',focus:'Conversation architecture',badge:'Full-duplex backend',architecture:true,run:{vad:[46,80],asr:[80,98],prefill:[98,126],generate:[126,210],tts:[[210,254]],audio:254}},
+] satisfies {id:string;letter:string;title:string;description:string;focus:string;badge?:string;architecture?:boolean;run:Run}[];
+const wave=(x:number,y:number)=>Array.from({length:12},(_,i)=>({x:x+i*2.3,y:y-(2+4*Math.abs(Math.sin(i*1.7))),height:4+8*Math.abs(Math.sin(i*1.7))}));
+---
+<nav class="latency-options not-prose" aria-label="Ways to reduce the waiting gap">
+  <div class="options-heading"><strong>Ways to shorten the wait</strong><span>Tune a stage, switch a model, or explore speech-to-speech. Choose one experiment and compare the result.</span></div>
+  <div class="mini-legend"><span><i class="asr-key"></i>ASR</span><span><i class="llm-key"></i>LLM</span><span><i class="tts-key"></i>TTS</span><span><i class="audio-key"></i>AI voice</span></div>
+  <ol>{options.map(option=><li><a href={`#${option.id}`}>
+    <div class="option-title"><span class="option-letter">{option.letter}</span><strong>{option.title}</strong></div>
+    <p>{option.description}</p>
+    <svg viewBox="0 0 300 178" role="img" aria-label={`Schematic comparison: ${option.focus}. Purple marks first audio. Not measured results or a guaranteed speedup.`}>
+      {[{label:'BEFORE',run:before,y:0},{label:'TRY',run:option.run,y:90}].map(({label,run,y})=><g transform={`translate(0 ${y})`}>
+        <text x="3" y="9" class="run-label">{option.letter==='F'?(y===0?'ALL AUDIO BUFFERED':'CHUNKS FORWARDED'):option.letter==='I'?(y===0?'SEPARATE MODELS':'SPEECH-TO-SPEECH'):label}</text>
+        <rect x="46" y="15" width={run.audio-46} height="63" rx="3" fill="#f7eeee"/>
+        <path d="M46 13V78" stroke="#7da64a" stroke-dasharray="2 2"/>
+        <path d="M254 13V78" stroke="#c5ccd0" stroke-dasharray="2 2"/>
+        {option.architecture&&y!==0 ? <g><rect x="25" y="22" width="229" height="39" rx="5" fill="#ede6f5" stroke="#a98abd"/><text x="139" y="46" text-anchor="middle" style="font-size:11px;fill:#72528c">Speech → speech</text></g> : <g>
+        <text x="3" y="29">ASR</text><text x="3" y="44">LLM</text><text x="3" y="59">TTS</text>
+        <rect x={run.vad[0]} y="20" width={run.vad[1]-run.vad[0]} height="10" rx="2" fill="#cae7f7"/>
+        <rect x={run.asr[0]} y="20" width={run.asr[1]-run.asr[0]} height="10" rx="2" fill="#62adde"/>
+        <rect x={run.prefill[0]} y="35" width={run.prefill[1]-run.prefill[0]} height="10" rx="2" fill="#f7c975"/>
+        <rect x={run.generate[0]} y="35" width={run.generate[1]-run.generate[0]} height="10" rx="2" fill="#f5a83d"/>
+        {run.tts.map((span,i)=><rect x={span[0]} y="50" width={span[1]-span[0]} height="10" rx="2" fill="#e778a8" opacity={i===0?1:.5}/>)}
+        </g>}
+        <path d={`M46 72H${run.audio}`} stroke="#c3989c" stroke-width="2"/>
+        <text x="3" y="75" class="ttl-label">TTL</text>
+        {wave(run.audio,71).map(bar=><rect x={bar.x} y={bar.y} width="1.5" height={bar.height} rx=".6" fill="#9154b8"/>)}
+        <path d={`M${run.audio} 63V79`} stroke="#9154b8" stroke-width="1.5"/>
+      </g>)}
+    </svg>
+    <div class="option-foot"><span>{option.focus}</span>{option.badge&&<small>{option.badge}</small>}<b aria-hidden="true">↓</b></div>
+  </a></li>)}</ol>
+  <p class="schematic-note">Illustrative timelines, not measured speedups. Green boundary: you stop speaking. Purple waveform: the reply starts. Widths are illustrative; actual results depend on the model and audio path. F shows buffering strategies: VAW already forwards incoming chunks. I changes architecture and does not assume a shorter TTL.</p>
+</nav>
+<style>
+ .latency-options { margin:1.3rem 0 1.8rem; }
+ .options-heading { display:flex;flex-direction:column;gap:.4rem;color:#2c414c; }.options-heading strong { font-size:1.15rem; }.options-heading span { font-size:.85rem;color:#637680;line-height:1.6; }
+ .mini-legend { display:flex;gap:.9rem;flex-wrap:wrap;margin:.85rem 0;color:#637680;font-size:.7rem; }.mini-legend span { display:flex;align-items:center;gap:.3rem; }i { display:inline-block;width:9px;height:9px;border-radius:2px; }.asr-key { background:#62adde; }.llm-key { background:#f5a83d; }.tts-key { background:#e778a8; }.audio-key { background:#9154b8; }
+ ol { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;list-style:none;margin:0;padding:0; }li { min-width:0; }
+ a { display:flex;flex-direction:column;height:100%;padding:.95rem;border:1px solid #dce4e9;border-radius:13px;background:#fbfcfd;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s; }a:hover,a:focus-visible { border-color:#76a632;box-shadow:0 3px 12px #1f462111;outline-offset:3px; }
+ .option-title { display:flex;align-items:center;gap:.55rem; }.option-title strong { font-size:.94rem;line-height:1.4;color:#293f4b; }.option-letter { display:grid;place-items:center;width:1.5rem;height:1.5rem;flex-shrink:0;background:#edf3e6;color:#597d29;border-radius:5px;font-size:.75rem;font-weight:750; }
+ a>p { font-size:.78rem;line-height:1.55;color:#617681;margin:.65rem 0 .5rem;min-height:3.1em; }
+ svg { display:block;width:100%;height:auto;margin:auto 0 .5rem; }svg text { font-family:system-ui,sans-serif;font-size:8px;fill:#657580; }.run-label { font-size:8px;font-weight:750;letter-spacing:.5px; }.ttl-label { fill:#a46a72; }
+ .option-foot { display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;font-size:.67rem;color:#536b78;min-height:1.6rem; }.option-foot small { color:#8b6728;background:#faf0dc;padding:.15rem .3rem;border-radius:4px;font-size:.6rem; }.option-foot b { margin-left:auto;font-size:1rem;color:#739b3e; }
+ .schematic-note { font-size:.74rem;line-height:1.6;color:#6a7c87;margin:.85rem 0 0; }
+ @media(max-width:1000px) { ol { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+ @media(max-width:560px) { ol { grid-template-columns:1fr; }a>p { min-height:0; }svg { max-width:340px;align-self:center; } }
+</style>

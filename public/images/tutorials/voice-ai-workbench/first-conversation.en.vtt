@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.385
+First visit: verify your Jetson address and the local certificate warning.
+
+00:00:02.385 --> 00:00:04.406
+Open Advanced.
+
+00:00:04.406 --> 00:00:06.783
+Proceed to this known, self-signed Jetson server.
+
+00:00:06.783 --> 00:00:09.060
+Allow browser microphone access; the first-run device prompt is shown.
+
+00:00:09.060 --> 00:00:12.442
+Choose Workshop assistant from the preset dropdown.
+
+00:00:12.442 --> 00:00:16.091
+Confirm Browser microphone and speaker.
+
+00:00:16.091 --> 00:00:17.400
+All three model services respond.
+
+00:00:17.424 --> 00:00:20.499
+You: I'm holding the camera bracket. What do I do first?
+
+00:00:23.274 --> 00:00:27.424
+Robot: First, align the camera bracket with the two round holes on the base plate.
+
+00:00:28.199 --> 00:00:29.874
+You: Walk me through all the steps.
+
+00:00:32.999 --> 00:00:34.799
+Robot: Align the bracket with the holes. [interrupted]
+
+00:00:34.749 --> 00:00:37.024
+You: Wait—what size screws do I need?
+
+00:00:39.574 --> 00:00:41.749
+Robot: You need to insert two M3 screws.

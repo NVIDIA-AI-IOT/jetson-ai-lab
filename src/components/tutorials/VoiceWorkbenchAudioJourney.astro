@@ -1,0 +1,82 @@
+---
+import AudioSignals from './VoiceWorkbenchAudioSignals.astro';
+---
+<figure class="audio-journey not-prose" aria-label="Develop with laptop audio, then deploy with audio devices connected to Jetson on a robot">
+  <header><span class="eyebrow">ONE WORKBENCH · TWO AUDIO SETUPS</span><h4>Develop at your desk. Take the voice to your robot.</h4><p>The audio moves. Inference stays on Jetson.</p><div class="sound-legend"><span class="user-sound"><b aria-hidden="true">∿</b> Your voice → microphone</span><span class="ai-sound"><b aria-hidden="true">∿</b> AI speech → you</span></div></header>
+  <div class="audio-stages">
+    <section class="audio-stage">
+      <div class="stage-title"><span class="step-number">01</span><div><h5>Develop &amp; tune</h5><span>Browser audio · WebRTC</span></div></div>
+      <div class="desk-scene audio-scene">
+        <button class="audio-path-toggle" type="button" aria-label="Audio paths for the laptop" aria-pressed="false"></button>
+        <img class="laptop-art" src="/images/tutorials/voice-ai-workbench/development-laptop.png" alt="Isometric laptop showing a voice workbench" loading="lazy" />
+        <div class="network-link" aria-label="Bidirectional audio over WebRTC"><span>WebRTC</span><span aria-hidden="true">⇄</span></div>
+        <AudioSignals />
+        <img class="devkit-art" src="/images/hero/isometric_jon-devkit.png" alt="Existing isometric Jetson Orin Nano Developer Kit illustration" loading="lazy" />
+      </div>
+      <div class="device-key"><span><b>Laptop</b>Microphone + speaker</span><span><b>Jetson</b>Models + workbench</span></div>
+      <p class="audio-path">Select <strong>Browser</strong> for microphone and speaker.</p>
+    </section>
+    <div class="deploy-arrow" aria-label="Move the configuration to your robot"><span>Deploy</span><b aria-hidden="true">→</b></div>
+    <section class="audio-stage robot-stage">
+      <div class="stage-title"><span class="step-number">02</span><div><h5>Talk to the robot</h5><span>Local audio · Server USB</span></div></div>
+      <div class="robot-scene audio-scene"><button class="audio-path-toggle" type="button" aria-label="Audio paths for the robot" aria-pressed="false"></button><img src="/images/tutorials/voice-ai-workbench/robot-dog-jetson-wired-clean.png" alt="Conceptual robot dog with a Jetson Orin Nano Developer Kit mounted on its back, connected to the body by one USB cable and one DC power cable" loading="lazy" /><AudioSignals robot /></div>
+      <div class="robot-key"><b>Jetson on the robot</b><span>Models + local USB microphone and speaker</span></div>
+      <p class="audio-path">Select Jetson's <strong>Server USB</strong> devices.</p>
+    </section>
+  </div>
+  <figcaption>Hover over either illustration to reveal its audio paths; tap on touch screens. Green shows your voice entering the selected microphone; purple shows the reply leaving its speaker. Keep your models and prompt; choose where sound is captured and played. Orin Nano illustrates the workflow, not support for every model. Robot and laptop illustrations are conceptual.</figcaption>
+</figure>
+<script>
+  function bindAudioPathToggles() {
+    document.querySelectorAll<HTMLButtonElement>('.audio-path-toggle').forEach(button => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = 'true';
+      button.addEventListener('click', () => {
+        button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+      });
+    });
+  }
+  bindAudioPathToggles();
+  document.addEventListener('astro:page-load', bindAudioPathToggles);
+</script>
+<style>
+  .audio-journey { margin: 1.5rem 0; padding: 1.35rem; border: 1px solid #dce5df; border-radius: 18px; background: #f7faf7; }
+  header { margin-bottom: 1.3rem; }
+  .sound-legend { display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:.8rem;font-size:.73rem; }
+  .sound-legend span { display:flex;align-items:center;gap:.35rem; }
+  .sound-legend b { font-size:1.4rem;line-height:1; }
+  .user-sound { color:#537f16; }.ai-sound { color:#8850b2; }
+  .eyebrow { color: #526948; font-size: .65rem; letter-spacing: .1em; font-weight: 750; }
+  h4 { margin: .45rem 0; font-size: 1.18rem; line-height: 1.4; color: #283d32; }
+  header p { margin: 0; font-size: .9rem; color: #5c6f64; }
+  .audio-stages { display: grid; grid-template-columns: minmax(0,1fr) 3rem minmax(0,1fr); align-items: stretch; }
+  .audio-stage { min-width: 0; padding: 1rem; background: #fff; border: 1px solid #e0e7e2; border-radius: 13px; display: flex; flex-direction: column; }
+  .stage-title { display: flex; align-items: center; gap: .65rem; }
+  .step-number { font-size: 1.75rem; font-weight: 800; color: #6c9b2e; line-height: 1; }
+  h5 { margin: 0; color: #253c30; font-size: 1rem; }
+  .stage-title div > span { font-size: .73rem; color: #61736b; }
+  .audio-scene { --audio-path-opacity:0; }
+  .audio-scene:has(.audio-path-toggle[aria-pressed="true"]), .audio-scene:has(.audio-path-toggle:focus-visible) { --audio-path-opacity:1; }
+  .audio-scene:has(.audio-path-toggle:focus-visible) { outline:2px solid #76a632;outline-offset:3px;border-radius:8px; }
+  .audio-path-toggle { position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0;border:0;background:transparent;pointer-events:none; }
+  @media(hover:hover) { .audio-stage:hover .audio-scene { --audio-path-opacity:1; } }
+  @media(hover:none) { .audio-path-toggle { pointer-events:auto;cursor:pointer; } }
+  .desk-scene, .robot-scene { position:relative;aspect-ratio:360/220;margin:.5rem 0;min-width:0; }
+
+  img { min-width: 0; object-fit: contain; margin: 0; box-shadow: none; border-radius: 0; }
+  .laptop-art { position:absolute;left:12%;top:14%;width:52%;height:70%; }
+  .devkit-art { position:absolute;right:0;top:36%;width:28%;height:40%; }
+  .network-link { position:absolute;left:62%;top:45%;width:10%; color: #2181a5; text-align: center; display: flex; flex-direction: column; }
+  .network-link span:first-child { font-size: .5rem; letter-spacing: -.02em; }
+  .network-link span:last-child { font-size: 1.5rem; line-height: 1.2; }
+  .robot-scene img { position:absolute;left:22%;top:6%;width:78%;height:90%; }
+  .device-key { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; text-align: center; font-size: .72rem; color: #62746a; }
+  .device-key b, .robot-key b { display: block; color: #334a3d; margin-bottom: .2rem; font-size: .8rem; }
+  .robot-key { text-align: center; font-size: .72rem; color: #62746a; }
+  .audio-path { margin: auto 0 0; padding-top: .9rem; font-size: .75rem; color: #52665a; line-height: 1.6; text-align: center; }
+  .deploy-arrow { display: flex; flex-direction: column; justify-content: center; align-items: center; color: #668e31; gap: .2rem; }
+  .deploy-arrow span { font-size: .6rem; }
+  .deploy-arrow b { font-size: 1.8rem; }
+  figcaption { margin-top: 1rem; font-size: .76rem; line-height: 1.6; color: #62746a; }
+  @media(max-width: 700px) { .audio-stages { grid-template-columns: 1fr; } .deploy-arrow { padding: .6rem 0; flex-direction: row; gap: .5rem; } .deploy-arrow b { transform: rotate(90deg); } .audio-journey { padding: 1rem; } }
+</style>

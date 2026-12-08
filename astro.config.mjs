@@ -70,6 +70,10 @@ export default defineConfig({
     '/tips_ram-optimization.html': '/tutorials/ram-optimization/',
     '/tips_ram-optimization': '/tutorials/ram-optimization/',
     
+    // Tutorial rename: preserve both historical URL spellings.
+    '/tutorials/multi-modal-ai-studio/': '/tutorials/voice-ai-workbench/',
+    '/tutorials/multi_modal_ai_studio/': '/tutorials/voice-ai-workbench/',
+
     // Tutorials
     '/tutorial_ollama.html': '/tutorials/ollama/',
     '/tutorial_ollama': '/tutorials/ollama/',

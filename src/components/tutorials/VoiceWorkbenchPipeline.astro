@@ -1,0 +1,26 @@
+---
+interface Props { nvidia?: boolean; }
+const { nvidia = false } = Astro.props;
+const stages = nvidia ? [['LISTEN','Nemotron 3.5 ASR'],['THINK','Gemma 4 E2B'],['SPEAK','Magpie TTS']] : [['LISTEN','Faster-Whisper tiny.en'],['THINK','Gemma 4 E2B'],['SPEAK','Kokoro TTS']];
+---
+<figure class="voice-pipeline not-prose" aria-label="The three independent services in this conversation">
+  <div class="browser">Your browser <span>microphone → conversation → speaker</span></div>
+  <ol>{stages.map(([verb,model],i)=><li class={`stage stage-${i}`}><span>{verb}</span><strong>{model}</strong></li>)}</ol>
+  <figcaption>Models run on Jetson. The browser supplies the microphone, speaker, and workbench controls.</figcaption>
+</figure>
+<style>
+  .voice-pipeline { margin: 1.5rem 0; padding: 1.25rem; background: #f8fafc; border: 1px solid #e0e7ec; border-radius: 16px; }
+  .browser { font-weight: 700; color: #304251; font-size: .9rem; margin-bottom: 1rem; }
+  .browser span { display: block; font-size: .8rem; font-weight: 400; color: #697b88; margin-top: .3rem; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; }
+  li { --stage-edge: #26a0ce; --stage-fill: #edf7fc; --arrow-tip: 16px; min-width: 0; display: flex; flex-direction: column; }
+  strong { position: relative; isolation: isolate; padding: 1rem 1.65rem; min-width: 0; background: var(--stage-edge); clip-path: polygon(0 0,calc(100% - var(--arrow-tip)) 0,100% 50%,calc(100% - var(--arrow-tip)) 100%,0 100%,var(--arrow-tip) 50%); }
+  strong::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: var(--stage-fill); clip-path: polygon(1px 0,calc(100% - var(--arrow-tip)) 0,100% 50%,calc(100% - var(--arrow-tip)) 100%,1px 100%,calc(var(--arrow-tip) + 1px) 50%); }
+  .stage-1 { --stage-edge: #f5a83d; --stage-fill: #fff4e5; }
+  .stage-1 span { color: #9a530b; }
+  .stage-2 { --stage-edge: #df5d99; --stage-fill: #fcf0f6; }
+  li span { display: block; font-size: .65rem; letter-spacing: .1em; color: #657581; margin-bottom: .5rem; text-align: center; }
+  strong { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 4.5rem; text-align: center; font-size: .9rem; line-height: 1.5; color: #293c49; overflow-wrap: anywhere; }
+  figcaption { font-size: .78rem; color: #697b88; margin-top: 1rem; line-height: 1.5; }
+  @media(max-width: 540px) { ol { grid-template-columns: 1fr; } }
+</style>

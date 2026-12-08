@@ -96,7 +96,7 @@ Jetson AI Lab covers the full workflow: initial device setup, inference engine i
 ## Applications
 
 - [Reachy Mini Jetson Assistant](${SITE}/tutorials/reachy-mini-jetson-assistant/): Build a fully local, memory-optimized voice and vision robot assistant on Jetson Orin Nano using Jetson agent skills
-- [Multi-Modal AI Studio on Jetson](${SITE}/tutorials/multi-modal-ai-studio/): Run a conversational AI pipeline on Jetson Thor with on-device ASR, LLM/VLM, and TTS
+- [Voice AI Workbench on Jetson](${SITE}/tutorials/voice-ai-workbench/): Build a voice pipeline on Jetson, visualize turn-taking latency, and tune responsiveness and character
 - [Live VLM WebUI](${SITE}/tutorials/live-vlm-webui/): Real-time Vision Language Model interface with WebRTC webcam streaming, OpenAI-compatible API, and interactive prompt editor
 - [OpenClaw on Jetson](${SITE}/tutorials/openclaw/): Fully local AI personal assistant on Jetson with OpenClaw and WhatsApp, no cloud APIs needed
 - [NemoClaw on Jetson](${SITE}/tutorials/nemoclaw/): Run NVIDIA NemoClaw with a local Ollama model and chat with the sandboxed agent through Telegram
