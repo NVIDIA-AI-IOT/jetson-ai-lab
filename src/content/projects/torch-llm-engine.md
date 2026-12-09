@@ -1,5 +1,5 @@
 ---
-title: "Torch: a fast, exact LLM engine for Jetson AGX Orin"
+title: "Torch: A Fast, Exact LLM Engine for Jetson AGX Orin"
 description: "An open-source CUDA inference engine built for the Jetson AGX Orin 64 GB: Qwen4-35B-A3B with up to 262K tokens of context at 62 tokens/s on code, exact speculative decoding, image input and an OpenAI-compatible server."
 author: "The Torch contributors"
 date: "2026-12-07"
