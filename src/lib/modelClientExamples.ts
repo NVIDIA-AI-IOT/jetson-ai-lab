@@ -1,8 +1,13 @@
 import type { SupportedEngineEntry } from './inferenceCommands';
 
-/** Matches inference panel `data-engine` labels (e.g. "Ollama" → "ollama"). */
+/** Matches inference panel `data-engine` labels (e.g. "Ollama" → "ollama", "TensorRT Edge-LLM" → "edgellm"). */
 export function normalizeInferenceEngineKey(name: string): string {
-	return name.toLowerCase().replace(/[.\-_]/g, '');
+	const cleaned = name.trim().toLowerCase().replace(/[.\-_]/g, '');
+	const compact = cleaned.replace(/\s+/g, '');
+	if (compact === 'tensorrtedgellm' || compact === 'edgellm') {
+		return 'edgellm';
+	}
+	return cleaned;
 }
 
 function normEngine(name: string): string {
@@ -21,7 +26,7 @@ function pickRunSample(e: SupportedEngineEntry): string {
 }
 
 /** Normalized `engine` field from model front matter — matches inference panel selection. */
-export type ClientCallEngineKey = 'vllm' | 'sglang' | 'ollama' | 'llamacpp';
+export type ClientCallEngineKey = 'vllm' | 'sglang' | 'ollama' | 'llamacpp' | 'edgellm';
 
 /** For Ollama only: OpenAI-compatible `/v1` vs native `/api/generate`. */
 export type ClientCallApiStyle = 'openai_compat' | 'ollama_native';
@@ -57,7 +62,7 @@ function openaiSdkPythonExample(
 	const keyLine =
 		kind === 'ollama'
 			? '    api_key="ollama",  # required by the client; Ollama ignores it'
-			: '    api_key="not-needed",  # vLLM / llama.cpp typically do not enforce a key';
+			: '    api_key="not-needed",  # vLLM / llama.cpp / TensorRT Edge-LLM typically do not enforce a key';
 	const contentEsc = userContent.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 	return `from openai import OpenAI
 
@@ -173,6 +178,49 @@ export function buildClientCallExamples(
 				intro: '',
 				showEngineHeading: false,
 				command: openaiSdkPythonExample(30000, model, 'compat', 'Hello!'),
+			});
+			continue;
+		}
+
+		if (key === 'edgellm') {
+			seen.add('edgellm');
+			const servedModelMatch = runSample.match(
+				/--served-model-name(?:=|\s+)(?:"([^"]+)"|'([^']+)'|(\S+))/,
+			);
+			const serveCheckpointMatch = runSample.match(
+				/\btrtedge\s+serve\s+(?:"([^"]+)"|'([^']+)'|(\S+))/,
+			);
+			const model =
+				servedModelMatch?.[1] ||
+				servedModelMatch?.[2] ||
+				servedModelMatch?.[3] ||
+				serveCheckpointMatch?.[1] ||
+				serveCheckpointMatch?.[2] ||
+				serveCheckpointMatch?.[3] ||
+				opts.hfCheckpoint?.trim() ||
+				opts.modelId.replace(/-/g, '_') ||
+				'your-model-id';
+			const port = Number(runSample.match(/--port(?:=|\s+)(\d+)/)?.[1] || 8000);
+			out.push({
+				callEngineKey: 'edgellm',
+				engineLabel: 'TensorRT Edge-LLM (OpenAI-compatible HTTP API)',
+				lang: 'shell',
+				intro: '',
+				showEngineHeading: false,
+				command: `curl -s http://\${JETSON_HOST}:${port}/v1/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "${model}",
+    "messages": [{"role": "user", "content": "Hello!"}]
+  }'`,
+			});
+			out.push({
+				callEngineKey: 'edgellm',
+				engineLabel: 'Python (OpenAI SDK)',
+				lang: 'python',
+				intro: '',
+				showEngineHeading: false,
+				command: openaiSdkPythonExample(port, model, 'compat', 'Hello!'),
 			});
 			continue;
 		}

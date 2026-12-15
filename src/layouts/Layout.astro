@@ -336,7 +336,7 @@ const allStructuredData = [websiteStructuredData, ...pageStructuredData];
                 // Highlight commands and keywords
                 var highlighted = escapeHtml(line)
                   // Commands at start of line or after pipe/semicolon
-                  .replace(/^(sudo|docker|ollama|vllm|python|curl|git|bash|wget|chmod|chown|cd|mkdir|rm|cp|mv|cat|echo|export|source|pip|npm|jetson-containers|trtllm-run|riva_start)(\s)/g,
+                  .replace(/^(sudo|docker|ollama|vllm|trtedge|python3?|curl|git|bash|wget|chmod|chown|cd|mkdir|rm|cp|mv|cat|echo|export|source|pip3?|npm|jetson-containers|trtllm-run|riva_start)(\s)/g,
                     '<span class="text-cyan-400">$1</span>$2')
                   // Docker/command flags
                   .replace(/(\s)(--?[\w-]+)/g, '$1<span class="text-emerald-400">$2</span>')
@@ -447,6 +447,7 @@ const allStructuredData = [websiteStructuredData, ...pageStructuredData];
           switch (engineLower) {
             case 'ollama': return 'ollama run ' + m;
             case 'vllm': return buildVllmCommand(meta, st || {});
+            case 'edgellm': return 'trtedge serve ' + (meta.hfCheckpoint || m);
             case 'llamacpp': return './server -m /models/' + m + '.gguf -c ' + ctx + ' -b ' + batch + ' --port ' + port;
             case 'tensorrtllm': return 'trtllm-run --engine-dir /engines/' + m + ' --max-batch-size ' + batch + ' --http-port ' + port;
             case 'diffusers': return 'python run_' + m + '.py --output /outputs --steps ' + (steps || 25);
@@ -522,14 +523,12 @@ const allStructuredData = [websiteStructuredData, ...pageStructuredData];
             }
           }
 
-          // Check for full custom command from supportedEngines (for vLLM and llama.cpp)
+          // Check for full custom command from supportedEngines (for vLLM, llama.cpp, TensorRT Edge-LLM, etc.)
           if (meta.supportedEngines && meta.supportedEngines.length > 0) {
             var customEngine = meta.supportedEngines.find(function(e) {
               if (!e.engine) return false;
               var engineName = e.engine.toLowerCase();
-              var normalizedName = engineName.replace(/[.\-_]/g, '');
-              var normalizedEngineLower = engineLower.replace(/[.\-_]/g, '');
-              return engineName === engineLower || normalizedName === normalizedEngineLower;
+              return engineName === engineLower || normalizeInferenceEngineKey(e.engine) === normalizeInferenceEngineKey(engineLower);
             });
             if (customEngine) {
               var customCmd = null;
@@ -567,7 +566,7 @@ const allStructuredData = [websiteStructuredData, ...pageStructuredData];
           var container = sanitize(st.engine) + '-' + sanitize(meta.modelId);
           var runLine = engineRunLine(engineLower, meta.modelId, st.port, st.ctx, st.batch, st.steps, meta, st);
 
-          if (engineLower === 'ollama') {
+          if (engineLower === 'ollama' || engineLower === 'edgellm') {
               return runLine;
           }
 

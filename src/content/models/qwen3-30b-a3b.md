@@ -41,6 +41,21 @@ supported_inference_engines:
         --runtime=nvidia --network host \
         vllm/vllm-openai:latest \
         RedHatAI/Qwen3-30B-A3B-quantized.w4a16
+  - engine: "TensorRT Edge-LLM"
+    type: "Python Wheel"
+    modules_supported:
+      - thor_t5000
+      - orin_agx_64
+    install_command: |-
+      python3 -m venv --system-site-packages .venv-edgellm
+      source .venv-edgellm/bin/activate
+      python -m pip install --upgrade pip
+      python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+    serve_command_thor: >-
+      trtedge serve nvidia/Qwen3-30B-A3B-NVFP4 --enable-auto-tool-choice
+    serve_command_orin: >-
+      trtedge serve RedHatAI/Qwen3-30B-A3B-quantized.w4a16 --enable-auto-tool-choice
+
 ---
 
 Qwen3 30B-A3B is a Mixture-of-Experts (MoE) model from Alibaba Cloud's Qwen3 family. It features 30 billion total parameters with only 3 billion active during inference, providing excellent performance with improved efficiency.

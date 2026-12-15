@@ -49,6 +49,17 @@ serving:
         - orin_nano_8
       serve_command_orin: ollama pull nemotron-3-nano && ollama serve
       serve_command_thor: ollama pull nemotron-3-nano && ollama serve
+    - engine: "TensorRT Edge-LLM"
+      type: "Python Wheel"
+      modules_supported:
+        - thor_t5000
+      install_command: |-
+        python3 -m venv --system-site-packages .venv-edgellm
+        source .venv-edgellm/bin/activate
+        python -m pip install --upgrade pip
+        python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+      serve_command_thor: >-
+        trtedge serve nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4 --enable-auto-tool-choice
 one_shot_inference:
   modules_supported:
     - thor_t5000

@@ -53,6 +53,21 @@ serving:
           -v $HOME/.cache/huggingface:/root/.cache/huggingface \
           ghcr.io/nvidia-ai-iot/llama_cpp:latest-jetson-thor \
           llama-server -hf ggml-org/gemma-4-31B-it-GGUF:Q4_0 --jinja
+    - engine: "TensorRT Edge-LLM"
+      type: "Python Wheel"
+      modules_supported:
+        - thor_t5000
+        - orin_agx_64
+      install_command: |-
+        python3 -m venv --system-site-packages .venv-edgellm
+        source .venv-edgellm/bin/activate
+        python -m pip install --upgrade pip
+        python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+      serve_command_thor: >-
+        trtedge serve nvidia/Gemma-4-31B-IT-NVFP4 --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"z-lab/gemma-4-31B-it-DFlash"}'
+      serve_command_orin: >-
+        trtedge serve google/gemma-4-31B-it-qat-w4a16-ct --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"z-lab/gemma-4-31B-it-DFlash"}'
+
 ---
 
 Gemma 4 31B is the largest model in the current Gemma 4 set here, and it can be served on Jetson with `llama.cpp`. In Google's launch post, 31B is the flagship dense model in the family, aimed at the best possible raw quality for local reasoning, coding, and agentic workflows.

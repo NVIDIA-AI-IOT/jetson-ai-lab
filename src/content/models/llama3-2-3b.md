@@ -54,6 +54,20 @@ supported_inference_engines:
         --runtime=nvidia --network host \
         vllm/vllm-openai:latest \
         espressor/meta-llama.Llama-3.2-3B-Instruct_W4A16
+  - engine: "TensorRT Edge-LLM"
+    type: "Python Wheel"
+    modules_supported:
+      - thor_t5000
+      - orin_agx_64
+    install_command: |-
+      python3 -m venv --system-site-packages .venv-edgellm
+      source .venv-edgellm/bin/activate
+      python -m pip install --upgrade pip
+      python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+    serve_command_thor: >-
+      trtedge serve espressor/meta-llama.Llama-3.2-3B-Instruct_W4A16
+    serve_command_orin: >-
+      trtedge serve espressor/meta-llama.Llama-3.2-3B-Instruct_W4A16
 one_shot_inference:
   modules_supported:
     - thor_t5000

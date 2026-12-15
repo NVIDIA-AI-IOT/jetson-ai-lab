@@ -49,7 +49,7 @@ export function highlightSyntax(txt: string, lang: string): string {
 				}
 				const highlighted = escapeHtml(line)
 					.replace(
-						/^(sudo|docker|ollama|vllm|python|curl|git|bash|wget|chmod|chown|cd|mkdir|rm|cp|mv|cat|echo|export|source|pip|npm|jetson-containers|trtllm-run|riva_start)(\s)/g,
+						/^(sudo|docker|ollama|vllm|trtedge|python3?|curl|git|bash|wget|chmod|chown|cd|mkdir|rm|cp|mv|cat|echo|export|source|pip3?|npm|jetson-containers|trtllm-run|riva_start)(\s)/g,
 						'<span class="text-cyan-400">$1</span>$2',
 					)
 					.replace(/(\s)(--?[\w-]+)/g, '$1<span class="text-emerald-400">$2</span>')
