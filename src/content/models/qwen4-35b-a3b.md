@@ -31,39 +31,41 @@ serving:
         - thor_t5000
         - orin_agx_64
       serve_command_thor: |-
-        sudo docker run -it --rm --pull always \
-          --runtime=nvidia --ipc=host -p 8000:8000 \
+        sudo docker run -it --rm \
+          --runtime nvidia \
+          --ipc host \
+          -p 8000:8000 \
           -e VLLM_USE_RUST_FRONTEND=1 \
-          -v ~/.cache/huggingface:/root/.cache/huggingface \
-          -v ~/.triton:/root/.triton \
-          -v ~/.cache/flashinfer:/root/.cache/flashinfer \
-          vllm/vllm-openai:qwen4 \
+          -e VLLM_ENGINE_READY_TIMEOUT_S=1800 \
+          -v $HOME/.cache/huggingface:/root/.cache/huggingface \
+          -v $HOME/.triton:/root/.triton \
+          -v $HOME/.cache/flashinfer:/root/.cache/flashinfer \
+          vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2 \
           local-inference-lab/Qwen4-35B-A3B-NVFP4 \
           --trust-remote-code \
-          --disable-flashinfer-autotune \
-          --kernel-config.linear_backend marlin \
           --engram-config '{"disk_offload":true}' \
-          --attention-config.indexer_kv_dtype fp8 \
           --max-model-len 262144 \
-          --max-num-seqs 64 \
-          --gpu-memory-utilization 0.70 \
-          --max-cudagraph-capture-size 32 \
+          --max-num-seqs 16 \
+          --gpu-memory-utilization 0.75 \
+          --max-cudagraph-capture-size 16 \
           --tool-call-parser qwen4 \
           --reasoning-parser qwen4 \
           --enable-auto-tool-choice \
           --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
       serve_command_orin: |-
-        sudo docker run -it --rm --pull always \
-          --runtime=nvidia --ipc=host -p 8000:8000 \
+        sudo docker run -it --rm \
+          --runtime nvidia \
+          --ipc host \
+          -p 8000:8000 \
           --tmpfs /usr/local/cuda-13.2/compat_orin \
           -e VLLM_USE_RUST_FRONTEND=1 \
-          -v ~/.cache/huggingface:/root/.cache/huggingface \
-          -v ~/.triton:/root/.triton \
-          -v ~/.cache/flashinfer:/root/.cache/flashinfer \
-          vllm/vllm-openai:qwen4 \
+          -e VLLM_ENGINE_READY_TIMEOUT_S=1800 \
+          -v $HOME/.cache/huggingface:/root/.cache/huggingface \
+          -v $HOME/.triton:/root/.triton \
+          -v $HOME/.cache/flashinfer:/root/.cache/flashinfer \
+          vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2 \
           local-inference-lab/Qwen4-35B-A3B-NVFP4 \
           --trust-remote-code \
-          --disable-flashinfer-autotune \
           --engram-config '{"disk_offload":true}' \
           --max-model-len 262144 \
           --max-num-seqs 16 \

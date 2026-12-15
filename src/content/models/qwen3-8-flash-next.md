@@ -20,8 +20,8 @@ tasks: ["text-generation"]
 context_length: "262K"
 license: "Qwen Community 1.0"
 model_size: "106GB"
-hf_checkpoint: "local-inference-lab/Qwen3.8-Flash-Next-NVFP4"
-huggingface_url: "https://huggingface.co/local-inference-lab/Qwen3.8-Flash-Next-NVFP4"
+hf_checkpoint: "nvidia/Qwen3.8-Flash-Next-FP4-Local"
+huggingface_url: "https://huggingface.co/nvidia/Qwen3.8-Flash-Next-FP4-Local"
 minimum_jetson: "Thor"
 serving:
   entries:
@@ -30,20 +30,26 @@ serving:
       modules_supported:
         - thor_t5000
       serve_command_thor: |-
-        sudo docker run -it --rm --pull always \
-          --runtime=nvidia --gpus all --network host --ipc=host \
-          -v "$HOME/.cache/huggingface:/root/.cache/huggingface" \
-          -v "$HOME/.cache/vllm:/root/.cache/vllm" \
-          ghcr.io/nvidia-ai-iot/vllm:qwen3.8-next-jetson-thor \
-          local-inference-lab/Qwen3.8-Flash-Next-NVFP4 \
-          --served-model-name Qwen3.8-Flash-Next \
-          --gpu-memory-utilization 0.93 \
-          --max-num-seqs 1 \
-          --mamba-ssm-cache-dtype bfloat16 \
+        sudo docker run -it --rm \
+          --runtime nvidia \
+          --ipc host \
+          -p 8000:8000 \
+          -e VLLM_USE_RUST_FRONTEND=1 \
+          -e VLLM_ENGINE_READY_TIMEOUT_S=1800 \
+          -v $HOME/.cache/huggingface:/root/.cache/huggingface \
+          -v $HOME/.triton:/root/.triton \
+          -v $HOME/.cache/flashinfer:/root/.cache/flashinfer \
+          vllm/vllm-openai:v0.35.0 \
+          nvidia/Qwen3.8-Flash-Next-FP4-Local \
+          --engram-config '{"disk_offload":true}' \
+          --max-model-len 262144 \
+          --max-num-seqs 16 \
+          --gpu-memory-utilization 0.75 \
+          --max-cudagraph-capture-size 16 \
+          --tool-call-parser qwen3_coder \
           --reasoning-parser qwen3 \
-          --enable-auto-tool-choice --tool-call-parser qwen3_xml \
-          --hf-overrides '{"architectures":["Qwen4ExpForConditionalGeneration"],"model_type":"qwen4_exp"}' \
-          --speculative-config '{"method":"mtp","num_speculative_tokens":3,"model":"/opt/qwen38-mtp-model"}'
+          --enable-auto-tool-choice \
+          --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
 ---
 
 [Qwen3.8 Flash Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) is Qwen's vision-language mixture-of-experts model for reasoning, coding, and tool use. It has 125B language-model parameters with 6B activated per token, plus 51B n-gram embedding parameters. Its native context window is 262,144 tokens.
