@@ -1,4 +1,5 @@
 ---
+category: "learning"
 title: "Jetson Docker Containers Tutorial"
 description: "In-depth tutorial on how to use jetson-containers with text-generation-webui and stable-diffusion-webui containers in action."
 author: "JetsonHacks"
@@ -24,4 +25,3 @@ JetsonHacks has an in-depth tutorial on how to use `jetson-containers` and even 
 
 - [JetsonHacks Article](https://jetsonhacks.com/2023/09/04/use-these-jetson-docker-containers-tutorial/)
 - [jetson-containers GitHub](https://github.com/dusty-nv/jetson-containers)
-

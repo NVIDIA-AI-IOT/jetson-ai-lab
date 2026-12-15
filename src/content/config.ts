@@ -251,6 +251,7 @@ const projects = defineCollection({
 		description: z.string(),
 		author: z.string(),
 		date: z.string(),
+		category: z.enum(['application', 'tool', 'product', 'learning']).default('application'),
 		origin: z.enum(['community', 'nvidia']).default('community'),
 		source: z.enum(['GitHub', 'Hackster', 'YouTube', 'NVIDIA', 'JetsonHacks', 'Medium', 'Seeed', 'Course', 'Other']),
 		link: z.string().url(),

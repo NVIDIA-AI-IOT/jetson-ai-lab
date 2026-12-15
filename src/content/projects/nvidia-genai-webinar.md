@@ -1,4 +1,5 @@
 ---
+category: "learning"
 title: "Bringing Generative AI to Life with NVIDIA Jetson"
 description: "NVIDIA webinar about deploying LLMs, VLMs, ViTs, and vector databases onboard Jetson Orin for building next-generation applications."
 author: "NVIDIA"
@@ -21,4 +22,3 @@ Watch this webinar about deploying LLMs, VLMs, ViTs, and vector databases onboar
 - Vision Transformers (ViTs)
 - Vector databases
 - Edge deployment strategies
-
