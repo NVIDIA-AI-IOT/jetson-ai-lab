@@ -585,19 +585,24 @@ const servePanelEngineRows = sortedEngines.map((e) => ({
 			}
 			refreshCommand();
 			syncEngineRailSelection();
+
+			const meta = moduleMeta(activeModule);
+			document.dispatchEvent(
+				new CustomEvent('jetson-inference-engine-changed', {
+					bubbles: true,
+					detail: {
+						engine: activeEngine,
+						moduleId: activeModule,
+						platformKey: meta?.platformKey ?? '',
+					},
+				}),
+			);
 		}
 
 		function setActiveEngine(engineName: string) {
 			activeEngine = engineName;
 			writeInferenceBrowserPrefsPatch({ matrixEngineId: engineName });
 			setActiveModule(activeModule);
-
-			document.dispatchEvent(
-				new CustomEvent('jetson-inference-engine-changed', {
-					bubbles: true,
-					detail: { engine: activeEngine },
-				}),
-			);
 		}
 
 		moduleTabs.forEach((btn) => {

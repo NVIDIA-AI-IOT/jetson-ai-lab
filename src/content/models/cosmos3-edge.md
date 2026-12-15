@@ -52,6 +52,21 @@ supported_inference_engines:
           --host 0.0.0.0 --port 8000 \
           --trust-remote-code \
           --init-timeout 1800
+  - engine: "TensorRT Edge-LLM"
+    type: "Python Wheel (Reasoner)"
+    modules_supported:
+      - thor_t5000
+      - orin_agx_64
+    install_command: |-
+      python3 -m venv --system-site-packages .venv-edgellm
+      source .venv-edgellm/bin/activate
+      python -m pip install --upgrade pip
+      python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+    serve_command_thor: >-
+      trtedge serve nvidia/Cosmos3-Edge --enable-auto-tool-choice
+    serve_command_orin: >-
+      trtedge serve nvidia/Cosmos3-Edge --enable-auto-tool-choice
+
 ---
 
 [Cosmos3 Edge](https://huggingface.co/nvidia/Cosmos3-Edge) is the edge-optimized member of the NVIDIA Cosmos3 family of omnimodal world models: a 2.4B multimodal reasoner paired with a diffusion-based generative tower (~4B total). It understands text, images, and video; generates images and video; and produces chunked robot action trajectories — designed for embedded deployment from Jetson Thor down to Jetson Orin-class devices.

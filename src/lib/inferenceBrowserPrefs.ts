@@ -56,8 +56,13 @@ export function clearVllmFieldsInInferenceBrowserPrefs(): void {
 }
 
 export function normalizeInferenceEngineKey(name: string): string {
-	return String(name || '')
+	const cleaned = String(name || '')
 		.trim()
 		.toLowerCase()
 		.replace(/[.\-_]/g, '');
+	const compact = cleaned.replace(/\s+/g, '');
+	if (compact === 'tensorrtedgellm' || compact === 'edgellm') {
+		return 'edgellm';
+	}
+	return cleaned;
 }
