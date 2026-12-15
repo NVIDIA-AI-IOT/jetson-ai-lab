@@ -1,4 +1,5 @@
 ---
+category: "tool"
 title: "Live VLM WebUI"
 description: "A universal WebRTC interface for streaming cameras to vision-language models, testing prompts, and monitoring real-time VLM performance on Jetson."
 author: "NVIDIA AI-IOT"

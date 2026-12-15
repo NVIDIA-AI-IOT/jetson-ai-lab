@@ -1,4 +1,5 @@
 ---
+category: "learning"
 title: "Learning Physical AI: A Sim-to-Real VLA Pipeline"
 description: "A free, hands-on curriculum using the Seeed reBot Arm, NVIDIA Isaac, GR00T, LeRobot, Cosmos Transfer, and Jetson for an end-to-end sim-to-real workflow."
 author: "Seeed Studio and NVIDIA"

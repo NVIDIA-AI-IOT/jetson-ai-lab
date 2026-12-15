@@ -1,4 +1,5 @@
 ---
+category: "tool"
 title: "MicroDuck Simulation on Jetson"
 description: "Stand up, control, and train Pollen Robotics' MicroDuck in MuJoCo with microduck-cli, an agent-first CLI validated on Jetson AGX Thor, Jetson AGX Orin, and DGX Spark."
 author: "Ori Nachum"

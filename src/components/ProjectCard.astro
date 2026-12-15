@@ -35,13 +35,13 @@ const formattedDate = new Date(`${data.date}T00:00:00`).toLocaleDateString('en-U
   href={data.link}
   target="_blank"
   rel="noopener noreferrer"
-  class="project-card group bg-nvidia-gray-50 rounded-xl overflow-hidden border border-nvidia-gray-200 hover:border-nvidia-green/50 hover:shadow-lg transition-all duration-300"
+  class="project-card group bg-nvidia-gray-50 rounded-lg overflow-hidden border border-nvidia-gray-200 hover:border-nvidia-green/50 hover:shadow-lg transition-all duration-300"
   data-origin={data.origin}
   data-source={data.source}
   data-jetson={(data.jetson || []).join(',')}
   data-tags={(data.tags || []).join(',')}
 >
-  <div class="relative aspect-video bg-nvidia-gray-100 overflow-hidden">
+  <div class="relative aspect-[2.35] bg-nvidia-gray-100 overflow-hidden">
     {data.video && isDirectVideo ? (
       <video
         class="w-full h-full object-cover"
@@ -84,26 +84,20 @@ const formattedDate = new Date(`${data.date}T00:00:00`).toLocaleDateString('en-U
     </span>
   </div>
 
-  <div class="p-5">
+  <div class="p-3">
     <div class="flex items-center justify-between mb-2">
-      <span class="text-sm text-nvidia-gray-500">{data.author}</span>
-      <time datetime={data.date} class="text-sm text-nvidia-gray-400">{formattedDate}</time>
+      <span class="text-xs text-nvidia-gray-600 truncate">{data.author}</span>
+      <time datetime={data.date} class="text-xs text-nvidia-gray-600 whitespace-nowrap">{formattedDate}</time>
     </div>
 
-    <h2 class="text-lg font-bold text-nvidia-black mb-2 group-hover:text-nvidia-green transition-colors line-clamp-2">
+    <h3 class="text-base leading-tight font-bold text-nvidia-black mb-2 group-hover:text-nvidia-green transition-colors line-clamp-2">
       {data.title}
-    </h2>
+    </h3>
 
-    <p class="text-nvidia-gray-600 text-sm line-clamp-3">{data.description}</p>
+    <p class="text-nvidia-gray-600 text-sm line-clamp-2">{data.description}</p>
 
-    {data.tags && (
-      <div class="flex flex-wrap gap-1.5 mt-4">
-        {data.tags.slice(0, 3).map((tag) => (
-          <span class="px-2 py-0.5 bg-nvidia-gray-100 text-nvidia-gray-600 text-xs rounded-full">
-            {tag}
-          </span>
-        ))}
-      </div>
+    {data.jetson?.length && (
+      <p class="mt-2 text-xs font-semibold text-green-800">{data.jetson.join(' · ')}</p>
     )}
   </div>
 </a>

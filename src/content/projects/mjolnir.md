@@ -1,4 +1,5 @@
 ---
+category: "tool"
 title: "Mjolnir"
 description: "Dedicated decode-attention kernels, a 6-bit e2m3 KV cache, and a tuned vLLM image that serve Qwen3.8 27B ~68% faster on Jetson AGX Thor and ~34% on AGX Orin than the stock vLLM image — with a CLI that benchmarks every claim."
 author: "Mieszko Syty"

@@ -1,4 +1,5 @@
 ---
+category: "tool"
 title: "Voice AI Workbench"
 description: "Give a robot a voice and a character: compare speech models, tune prompts, and measure conversational latency on Jetson. Formerly Multi-modal AI Studio."
 author: "NVIDIA AI-IOT"

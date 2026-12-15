@@ -15,233 +15,175 @@ const allJetsons = jetsonOrder.filter((device) =>
   allProjects.some((project) => (project.data.jetson || []).includes(device as any))
 );
 const allTags = [...new Set(allProjects.flatMap((project) => project.data.tags || []))].sort();
+const categories = [
+  ['application', 'Applications'],
+  ['tool', 'Developer Tools'],
+  ['product', 'Products'],
+  ['learning', 'Learning Resources'],
+] as const;
+const groups = categories.map(([key, label]) => ({
+  key, label, entries: allProjects.filter(p => p.data.category === key),
+})).filter(group => group.entries.length);
 ---
 
-<Layout
-  title="Community Projects"
-  description="Community projects showcasing generative AI implementations on the NVIDIA Jetson platform."
->
-  <section class="relative bg-nvidia-black text-white py-24 overflow-hidden">
-    <div class="absolute inset-0 overflow-hidden">
-      <div class="absolute -top-40 -right-40 w-96 h-96 bg-nvidia-green/20 rounded-full blur-3xl"></div>
-      <div class="absolute top-20 -left-20 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl"></div>
-    </div>
-
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h1 class="text-5xl md:text-6xl font-bold tracking-tight mb-6">
-        <span class="bg-clip-text text-transparent bg-gradient-to-r from-nvidia-white to-nvidia-gray-300">
-          Community Projects
-        </span>
-      </h1>
-      <p class="text-xl text-nvidia-gray-300 max-w-2xl mx-auto leading-relaxed">
-        Discover guides, tutorials, and articles contributed by the community showcasing generative AI on the Jetson platform.
-      </p>
-
-      <div class="mt-10 flex flex-wrap justify-center gap-4">
-        <a href="https://discord.com/invite/x7UkQmDGJ8" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-nvidia-green text-nvidia-black font-bold rounded-lg hover:bg-nvidia-green/90 transition-all">
-          Join Discord
-        </a>
-        <a href="https://github.com/NVIDIA-AI-IOT/jetson-ai-lab" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-lg hover:bg-white/20 transition-all border border-white/10">
-          Contribute on GitHub
-        </a>
+<Layout title="Community Showcase" description="Discover Jetson applications, tools, products, and learning resources from the community.">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">Community Showcase</h1>
+      <div class="flex items-center gap-4 text-sm font-semibold">
+        <a class="hidden sm:block hover:underline" href="https://discord.com/invite/x7UkQmDGJ8">Join Discord ↗</a>
+        <a class="bg-nvidia-green text-black rounded px-3 py-2 hover:underline" href="https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/CONTRIBUTING.md#community-projects">Submit a project ↗</a>
       </div>
     </div>
-  </section>
+    <p class="my-4 pl-3 border-l-4 border-nvidia-green text-xs sm:text-sm leading-relaxed text-nvidia-gray-600">
+      <strong>About Community Projects</strong> Community Projects showcase independent work created by the Jetson developer community.
+      Inclusion does not imply NVIDIA endorsement, certification, or ongoing support.
+      Performance results and technical claims are provided by the respective project authors unless otherwise noted.
+    </p>
 
-  <section class="py-12 bg-nvidia-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row gap-8">
-        <aside class="lg:w-64 flex-shrink-0">
-          <div class="lg:sticky lg:top-24 space-y-1">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-lg font-bold text-nvidia-black">Filters</h2>
-              <button id="filter-reset" type="button" class="text-xs text-nvidia-green hover:underline hidden">
-                Clear all
-              </button>
-            </div>
-            <span id="filter-count" class="block text-sm text-nvidia-gray-400 mb-4" aria-live="polite"></span>
-
-            <div class="border-b border-nvidia-gray-200 pb-4 mb-4">
-              <button
-                type="button"
-                class="filter-section-toggle flex items-center justify-between w-full text-left py-2"
-                data-section="jetson"
-                aria-expanded="true"
-                aria-controls="section-jetson"
-              >
-                <span class="text-sm font-semibold text-nvidia-gray-500 uppercase tracking-wide">Jetson Device</span>
-                <svg class="w-4 h-4 text-nvidia-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </button>
-              <fieldset class="filter-section-content space-y-2 mt-2" id="section-jetson">
-                <legend class="sr-only">Filter by Jetson device</legend>
-                <label class="flex items-center gap-2 cursor-pointer group">
-                  <input type="radio" name="filter-jetson" value="" checked class="accent-nvidia-green" />
-                  <span class="text-sm text-nvidia-gray-600 group-hover:text-nvidia-black">All devices</span>
-                </label>
-                {allJetsons.map((device) => (
-                  <label class="flex items-center gap-2 cursor-pointer group">
-                    <input type="radio" name="filter-jetson" value={device} class="accent-nvidia-green" />
-                    <span class="text-sm text-nvidia-gray-600 group-hover:text-nvidia-black">{jetsonLabels[device] || device}</span>
-                  </label>
-                ))}
-              </fieldset>
-            </div>
-
-            <div class="border-b border-nvidia-gray-200 pb-4 mb-4">
-              <button
-                type="button"
-                class="filter-section-toggle flex items-center justify-between w-full text-left py-2"
-                data-section="source"
-                aria-expanded="true"
-                aria-controls="section-source"
-              >
-                <span class="text-sm font-semibold text-nvidia-gray-500 uppercase tracking-wide">Source</span>
-                <svg class="w-4 h-4 text-nvidia-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </button>
-              <fieldset class="filter-section-content space-y-2 mt-2" id="section-source">
-                <legend class="sr-only">Filter by source</legend>
-                <label class="flex items-center gap-2 cursor-pointer group">
-                  <input type="radio" name="filter-source" value="" checked class="accent-nvidia-green" />
-                  <span class="text-sm text-nvidia-gray-600 group-hover:text-nvidia-black">All sources</span>
-                </label>
-                {allSources.map((source) => (
-                  <label class="flex items-center gap-2 cursor-pointer group">
-                    <input type="radio" name="filter-source" value={source} class="accent-nvidia-green" />
-                    <span class="text-sm text-nvidia-gray-600 group-hover:text-nvidia-black">{source}</span>
-                  </label>
-                ))}
-              </fieldset>
-            </div>
-
-            <div class="pb-4">
-              <button
-                type="button"
-                class="filter-section-toggle flex items-center justify-between w-full text-left py-2"
-                data-section="tags"
-                aria-expanded="true"
-                aria-controls="section-tags"
-              >
-                <span class="text-sm font-semibold text-nvidia-gray-500 uppercase tracking-wide">Tags</span>
-                <svg class="w-4 h-4 text-nvidia-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </button>
-              <fieldset class="filter-section-content space-y-2 mt-2 max-h-64 overflow-y-auto" id="section-tags">
-                <legend class="sr-only">Filter by tags</legend>
-                {allTags.map((tag) => (
-                  <label class="flex items-center gap-2 cursor-pointer group">
-                    <input type="checkbox" name="filter-tag" value={tag} class="accent-nvidia-green" />
-                    <span class="text-sm text-nvidia-gray-600 group-hover:text-nvidia-black">{tag}</span>
-                  </label>
-                ))}
-              </fieldset>
-            </div>
+    <form id="discovery" role="search" class="flex flex-wrap items-center gap-2 pb-3 border-b border-nvidia-gray-200">
+      <input type="search" aria-label="Search projects" placeholder="Search projects, authors or topics" class="flex-1 min-w-0" />
+      <button type="button" id="refine" class="sm:hidden" aria-controls="filters" aria-expanded="false">Filters</button>
+      <div id="filters" class="hidden sm:flex flex-wrap gap-2 w-full lg:w-auto">
+        <select aria-label="View" id="view">
+          <option value="all">By category</option>
+          <option value="new">Newest first</option>
+          {groups.map(g => <option value={g.key}>{g.label}</option>)}
+        </select>
+        <select aria-label="Device" id="device">
+          <option value="">All devices</option>
+          {allJetsons.map(device => <option value={device}>{jetsonLabels[device] || device}</option>)}
+        </select>
+        <select aria-label="Source" id="source">
+          <option value="">All sources</option>
+          {allSources.map(source => <option>{source}</option>)}
+        </select>
+        <details class="relative">
+          <summary class="cursor-pointer">Tags</summary>
+          <div class="absolute right-0 z-20 mt-1 bg-white shadow-lg p-3 rounded border max-h-72 overflow-auto w-52">
+            {allTags.map(tag => <label class="flex items-center gap-2 py-1">
+              <input type="checkbox" value={tag} class="accent-nvidia-green" />{tag}
+            </label>)}
           </div>
-        </aside>
-
-        <div class="flex-1 min-w-0">
-          <div id="projects-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
-            {allProjects.map((project) => <ProjectCard project={project} />)}
-          </div>
-
-          <div id="no-results" class="hidden py-16 text-center">
-            <p class="text-nvidia-gray-500 text-lg">No projects match the selected filters.</p>
-            <p class="text-nvidia-gray-400 text-sm mt-2">Try adjusting your filters or uncheck some tags.</p>
-          </div>
-        </div>
+        </details>
       </div>
-    </div>
-  </section>
+      <div class="flex items-center justify-between w-full lg:w-auto gap-3 text-sm">
+        <span role="status">{allProjects.length} projects</span>
+        <button type="reset" class="font-semibold hover:underline">Clear filters</button>
+      </div>
+    </form>
 
-  <section class="py-16 bg-nvidia-gray-50">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h2 class="text-3xl font-bold text-nvidia-black mb-4">Share Your Project</h2>
-      <p class="text-lg text-nvidia-gray-600 mb-8">
-        Built something cool with Jetson and generative AI? We'd love to feature your project!
-      </p>
-      <a href="https://discord.com/invite/x7UkQmDGJ8" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-8 py-4 bg-nvidia-green text-nvidia-black font-bold rounded-lg hover:bg-nvidia-green/90 transition-all">
-        Share on Discord
-      </a>
+    <div id="showcase">
+      {groups.map(group => (
+        <section data-group={group.key} class="mt-5">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="text-xl font-bold">{group.label} <span class="text-sm font-normal text-gray-600">{group.entries.length}</span></h2>
+            <button hidden aria-expanded="false" type="button" aria-controls={group.key} class="text-sm font-semibold text-green-800 hover:underline">View all</button>
+          </div>
+          <div class="cards" id={group.key}>{group.entries.map(project => <ProjectCard project={project} />)}</div>
+        </section>
+      ))}
+      <section id="latest" class="mt-5" hidden>
+        <h2 class="text-xl font-bold mb-3">Newest first</h2>
+        <div class="cards"></div>
+      </section>
+      <p hidden id="empty" class="py-12 text-center">No projects match. Try fewer filters or a different search.</p>
     </div>
-  </section>
+    <a class="sm:hidden block mt-6 underline" href="https://discord.com/invite/x7UkQmDGJ8">Join Discord ↗</a>
+  </div>
 </Layout>
 
-<script is:inline>
-  (function () {
-    var resetBtn = document.getElementById('filter-reset');
-    var countEl = document.getElementById('filter-count');
-    var noResults = document.getElementById('no-results');
-    var grid = document.getElementById('projects-grid');
-    var cards = document.querySelectorAll('#projects-grid .project-card');
+<style>
+  #discovery :is(select, input[type="search"], summary, #refine) {
+    border: 1px solid #c9cdcf;
+    border-radius: 5px;
+    padding: 0 10px;
+    height: 40px;
+    line-height: 38px;
+    font-size: 14px;
+    background: white;
+  }
+  #filters > * { min-width: 0; flex: 1 1 auto; }
+  #filters.open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 640px) { #filters.open { display: flex; } }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+</style>
 
-    function getRadioValue(name) {
-      var checked = document.querySelector('input[name="' + name + '"]:checked');
-      return checked ? checked.value : '';
+<script>
+  const form = document.querySelector<HTMLFormElement>('#discovery')!;
+  const search = form.querySelector<HTMLInputElement>('input[type=search]')!;
+  const view = form.querySelector<HTMLSelectElement>('#view')!;
+  const device = form.querySelector<HTMLSelectElement>('#device')!;
+  const source = form.querySelector<HTMLSelectElement>('#source')!;
+  const tags = form.querySelector('details')!;
+  const refine = form.querySelector('#refine')!;
+  const latest = document.querySelector<HTMLElement>('#latest')!;
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'), section => {
+    const grid = section.querySelector<HTMLElement>('.cards')!;
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.project-card'));
+    const button = section.querySelector('button')!;
+    button.onclick = () => {
+      button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+      render();
+    };
+    return { section, grid, cards, button };
+  });
+  const chronological = groups.flatMap(g => g.cards).sort((a,b) =>
+    b.querySelector('time')!.dateTime.localeCompare(a.querySelector('time')!.dateTime));
+
+  function render() {
+    const words = search.value.toLowerCase().trim().split(/\s+/);
+    const selected = Array.from(tags.querySelectorAll<HTMLInputElement>('input:checked'), tag => tag.value);
+    tags.querySelector('summary')!.textContent = selected.length ? 'Tags (' + selected.length + ')' : 'Tags';
+    const filters = selected.length + Number(!!device.value) + Number(!!source.value) + Number(view.value !== 'all');
+    refine.textContent = filters ? 'Filters (' + filters + ')' : 'Filters';
+    const newest = view.value === 'new';
+    if (newest && latest.hidden) latest.querySelector('.cards')!.append(...chronological);
+    if (!newest && !latest.hidden) groups.forEach(g => g.grid.append(...g.cards));
+    latest.hidden = !newest;
+    let total = 0;
+    for (const {section, grid, cards, button} of groups) {
+      section.hidden = newest;
+      const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const compact = !filters && !search.value.trim();
+      let count = 0;
+      for (const card of cards) {
+        const data = card.dataset;
+        const match = (newest || view.value === 'all' || view.value === section.dataset.group)
+          && (!device.value || data.jetson?.split(',').includes(device.value))
+          && (!source.value || data.source === source.value)
+          && selected.every(t => data.tags?.split(',').includes(t))
+          && words.every(w => (card.textContent + ' ' + data.tags + ' ' + data.jetson).toLowerCase().includes(w));
+        if (match) count++;
+        card.classList.toggle('hidden', !match || (compact && button.getAttribute('aria-expanded') !== 'true' && count > columns));
+      }
+      section.hidden = newest || !count;
+      section.querySelector('h2 span')!.textContent = String(count);
+      button.hidden = !compact || count <= columns;
+      button.textContent = button.getAttribute('aria-expanded') === 'true' ? 'Show less ↑' : 'View all ' + count + ' →';
+      total += count;
     }
+    latest.querySelector('h2')!.hidden = !total;
+    form.querySelector('[role=status]')!.textContent = total + (total === 1 ? ' project' : ' projects');
+    document.querySelector<HTMLElement>('#empty')!.hidden = total > 0;
+  }
 
-    function getCheckedTags() {
-      var checked = document.querySelectorAll('input[name="filter-tag"]:checked');
-      var tags = [];
-      checked.forEach(function (checkbox) { tags.push(checkbox.value); });
-      return tags;
-    }
-
-    function applyFilters() {
-      var source = getRadioValue('filter-source');
-      var jetson = getRadioValue('filter-jetson');
-      var selectedTags = getCheckedTags();
-      var visible = 0;
-
-      cards.forEach(function (card) {
-        var show = true;
-        if (source && card.dataset.source !== source) show = false;
-        if (jetson && (card.dataset.jetson || '').split(',').indexOf(jetson) === -1) show = false;
-        if (selectedTags.length > 0) {
-          var cardTags = (card.dataset.tags || '').split(',');
-          var hasAll = selectedTags.every(function (tag) { return cardTags.indexOf(tag) !== -1; });
-          if (!hasAll) show = false;
-        }
-
-        card.classList.toggle('hidden', !show);
-        if (show) visible += 1;
-      });
-
-      var hasFilters = Boolean(source || jetson || selectedTags.length > 0);
-      resetBtn.classList.toggle('hidden', !hasFilters);
-      noResults.classList.toggle('hidden', visible > 0);
-      grid.classList.toggle('hidden', visible === 0);
-      countEl.textContent = hasFilters ? 'Showing ' + visible + ' of ' + cards.length : cards.length + ' projects';
-    }
-
-    document.querySelectorAll('input[name="filter-source"], input[name="filter-jetson"], input[name="filter-tag"]').forEach(function (input) {
-      input.addEventListener('change', applyFilters);
-    });
-
-    resetBtn.addEventListener('click', function () {
-      document.querySelectorAll('input[name="filter-source"][value=""], input[name="filter-jetson"][value=""]').forEach(function (radio) {
-        radio.checked = true;
-      });
-      document.querySelectorAll('input[name="filter-tag"]').forEach(function (checkbox) {
-        checkbox.checked = false;
-      });
-      applyFilters();
-    });
-
-    document.querySelectorAll('.filter-section-toggle').forEach(function (button) {
-      button.addEventListener('click', function () {
-        var content = document.getElementById('section-' + button.dataset.section);
-        var arrow = button.querySelector('svg');
-        content.classList.toggle('hidden');
-        var expanded = !content.classList.contains('hidden');
-        button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-        arrow.style.transform = expanded ? '' : 'rotate(-90deg)';
-      });
-    });
-
-    applyFilters();
-  })();
+  refine.addEventListener('click', () => {
+    const open = form.querySelector('#filters')!.classList.toggle('open');
+    refine.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', e => {
+    if (!tags.contains(e.target as Node)) tags.open = false;
+  });
+  tags.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { tags.open = false; tags.querySelector('summary')!.focus(); }
+  });
+  form.onsubmit = e => e.preventDefault();
+  form.oninput = render;
+  form.onreset = () => {
+    groups.forEach(g => g.button.setAttribute('aria-expanded', 'false'));
+    requestAnimationFrame(render);
+  };
+  new ResizeObserver(render).observe(form);
+  render();
 </script>
