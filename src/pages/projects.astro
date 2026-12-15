@@ -34,15 +34,15 @@ const allTags = [...new Set(allProjects.flatMap((project) => project.data.tags |
         </span>
       </h1>
       <p class="text-xl text-nvidia-gray-300 max-w-2xl mx-auto leading-relaxed">
-        Discover guides, tutorials, and articles contributed by the community showcasing generative AI on the Jetson platform.
+        Explore applications, developer tools, and learning resources built by the Jetson community.
       </p>
 
       <div class="mt-10 flex flex-wrap justify-center gap-4">
         <a href="https://discord.com/invite/x7UkQmDGJ8" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-nvidia-green text-nvidia-black font-bold rounded-lg hover:bg-nvidia-green/90 transition-all">
           Join Discord
         </a>
-        <a href="https://github.com/NVIDIA-AI-IOT/jetson-ai-lab" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-lg hover:bg-white/20 transition-all border border-white/10">
-          Contribute on GitHub
+        <a href="https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/CONTRIBUTING.md#community-projects" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-lg hover:bg-white/20 transition-all border border-white/10">
+          Project submission guidelines
         </a>
       </div>
     </div>
@@ -50,6 +50,15 @@ const allTags = [...new Set(allProjects.flatMap((project) => project.data.tags |
 
   <section class="py-12 bg-nvidia-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section aria-labelledby="about-community-projects" class="mb-8 border-l-4 border-nvidia-green bg-nvidia-gray-50 px-5 py-4">
+        <h2 id="about-community-projects" class="text-lg font-bold text-nvidia-black">About Community Projects</h2>
+        <p class="mt-1 text-sm leading-relaxed text-nvidia-gray-700">
+          Community Projects showcase independent work created by the Jetson developer community.
+          Inclusion does not imply NVIDIA endorsement, certification, or ongoing support.
+          Performance results and technical claims are provided by the respective project authors unless otherwise noted.
+        </p>
+      </section>
+
       <div class="flex flex-col lg:flex-row gap-8">
         <aside class="lg:w-64 flex-shrink-0">
           <div class="lg:sticky lg:top-24 space-y-1">
