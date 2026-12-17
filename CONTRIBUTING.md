@@ -59,6 +59,14 @@ Verify Jetson commands on the hardware and JetPack version you name. Include the
 
 Follow existing Astro, TypeScript, Tailwind, accessibility, and responsive-design patterns for code changes. Explain any new dependency in the pull request.
 
+## Tutorials
+
+Jetson AI Lab tutorials focus on reusable building blocks that developers can learn from, adapt, and combine into their own applications.
+
+Go beyond the project's GitHub README. Explain how the building blocks work, why you made key implementation decisions, and how developers can adapt them to a different use case.
+
+If your submission mainly showcases a project or explains how to install and run it, it's a better fit for [Community Projects](#community-projects).
+
 ## Community Projects
 
 Show what you built with Jetson and what another developer can learn or reuse. In your pull request, describe the main outcome. For example, a robot that sorts objects is an application, a library that speeds up inference is a developer tool, and a course that teaches robot control is a learning resource. If your project spans several types, lead with what readers can do with it.

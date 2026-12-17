@@ -50,9 +50,23 @@ const allTags = [...new Set(allProjects.flatMap((project) => project.data.tags |
 
   <section class="py-12 bg-nvidia-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <section aria-labelledby="about-community-projects" class="mb-8 border-l-4 border-nvidia-green bg-nvidia-gray-50 px-5 py-4">
-        <h2 id="about-community-projects" class="text-lg font-bold text-nvidia-black">About Community Projects</h2>
-        <p class="mt-1 text-sm leading-relaxed text-nvidia-gray-700">
+      <section
+        aria-labelledby="about-community-projects"
+        class="mb-8 flex flex-col gap-3 rounded-xl border border-nvidia-gray-200 bg-nvidia-gray-50 p-4 lg:flex-row lg:items-center lg:gap-8 lg:p-5 lg:pl-0"
+      >
+        <h2
+          id="about-community-projects"
+          class="flex items-center gap-3 text-base font-bold tracking-tight text-nvidia-black lg:w-64 lg:shrink-0 lg:border-r lg:border-nvidia-gray-200 lg:px-4"
+        >
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-nvidia-green/10 text-nvidia-green">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="7" r="4" />
+              <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7M22 21v-2a5 5 0 0 0-4-4.9" />
+            </svg>
+          </span>
+          About These Projects
+        </h2>
+        <p class="text-sm leading-relaxed text-nvidia-gray-600">
           Community Projects showcase independent work created by the Jetson developer community.
           Inclusion does not imply NVIDIA endorsement, certification, or ongoing support.
           Performance results and technical claims are provided by the respective project authors unless otherwise noted.
