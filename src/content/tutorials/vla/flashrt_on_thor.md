@@ -10,10 +10,9 @@ authors:
     github: "LiangSu8899"
 ---
 
-Run two vision-language-action policies with FlashRT on Jetson AGX Thor. Both examples use LIBERO checkpoints. Each example runs the official PyTorch baseline and FlashRT on the same model inputs.
+[FlashRT](https://github.com/flashrt-project/FlashRT) is a high-performance realtime inference engine with model- and hardware-specific optimizations across kernels, pipelines, and cross-layer dataflow. It supports lightweight direct deployment and easy integration with TensorRT, vLLM, SGLang, and custom pipelines.
 
-- [OpenPI π0.5](#openpi-pi05)
-- [Isaac GR00T N1.7](#isaac-gr00t-n17)
+This tutorial runs OpenPI π0.5 and Isaac GR00T N1.7 on Jetson AGX Thor using LIBERO checkpoints. It covers FP8 and NVFP4 latency, numerical agreement with PyTorch, and closed-loop task success.
 
 ## Prerequisites
 
@@ -23,26 +22,34 @@ Run two vision-language-action policies with FlashRT on Jetson AGX Thor. Both ex
 
 ## Step 1. Set up Jetson Thor
 
-Run these commands on the host in Bash. Use an idle GPU for benchmarking. Set MAXN and lock the clocks before measuring latency. On the reference kit, MAXN is mode 0. [Jetson AI Lab OpenPI clock setup](https://www.jetson-ai-lab.com/tutorials/openpi_on_thor/#step-1-set-jetson-to-maximum-performance)
+Run these commands on the host in Bash. Use an idle GPU for benchmarking. Set MAXN and lock the clocks before measuring latency. On the reference kit, MAXN is mode 0.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y ca-certificates curl git python3-venv
+sudo apt-get install -y ca-certificates curl git python3-venv wget
 cat /etc/nv_tegra_release
 docker --version
 nvidia-smi
 sudo nvpmodel -q
+```
+
+Optional: To restore the original clock settings later, run `sudo jetson_clocks --store "$HOME/jetson-clocks.conf"` before locking the clocks.
+
+```bash
 sudo nvpmodel -m 0
-clock_settings="$(mktemp -d)/jetson-clocks.conf"
-sudo jetson_clocks --store "$clock_settings"
 sudo jetson_clocks
 sudo jetson_clocks --show
 
-export FLASHRT_IMAGE=ghcr.io/flashrt-project/flashrt-thor@sha256:87ad7bce8635207425ac5e90a61d3d83c0ba1042fa28eef7d067474fee872c5c
+export FLASHRT_IMAGE=ghcr.io/flashrt-project/flashrt-thor:thor-v0.2.0
 mkdir -p flashrt-thor
 cd flashrt-thor
 docker pull "$FLASHRT_IMAGE"
+git clone --depth 1 --filter=blob:none --sparse https://github.com/flashrt-project/FlashRT.git
+git -C FlashRT sparse-checkout set examples/thor/libero
+export RUNNER="$PWD/FlashRT/examples/thor/libero"
 ```
+
+Keep this host shell open. The commands below use `FLASHRT_IMAGE` for inference and `RUNNER` for the [FlashRT evaluation scripts](https://github.com/flashrt-project/FlashRT/tree/main/examples/thor/libero).
 
 ## OpenPI Pi0.5
 
@@ -58,9 +65,9 @@ FlashRT loads the official `pi05_libero` weights. The run uses the scene and wri
 
 ![Median π0.5 latency on Jetson AGX Thor](/code-samples/flashrt-on-thor/pi05-latency.svg)
 
-Each timing run uses eight dual-camera LIBERO observations, 200 warmup calls, and 1,000 measured batch-one calls. The OpenPI run uses `torch.compile` in `max-autotune` mode on Thor. The FlashRT rows come from the earlier Thor validation with the same input fixture and timing loop. The separate JAL smoke test averaged 132.34 ms on Thor.
+Each timing run uses eight dual-camera LIBERO observations, 200 warmup calls, and 1,000 measured batch-one calls. Step 3 times OpenPI with `torch.compile` in `max-autotune` mode. For the numerical check, the image’s `--mode reference` runs OpenPI with compilation disabled.
 
-Against the local OpenPI reference used for the numerical check, mean action cosine is **0.999905** for FP8 and **0.999707** for NVFP4. [JAL OpenPI setup](https://www.jetson-ai-lab.com/tutorials/openpi_on_thor/#performance)
+Against the local OpenPI reference used for the numerical check, mean action cosine is **0.999905** for FP8 and **0.999707** for NVFP4.
 
 ### LIBERO-10 task success
 
@@ -69,7 +76,7 @@ Against the local OpenPI reference used for the numerical check, mean action cos
 | OpenPI BF16 (compiled) | 4,593 / 5,000 | 91.86% ± 1.01 pp |
 | FlashRT NVFP4 on Thor | 4,712 / 5,000 | **94.24% ± 0.99 pp** |
 
-Both runtimes used the same ten evaluation seeds (21–30) and 500 episodes per seed, with 50 fixed initial states per task. The rollout used two cameras, five-action replanning, ten settling steps, a 520-step limit, and clipping before quantile action decoding. SD is the sample standard deviation across rounds, in percentage points. The OpenPI authors separately report 92.4% for this checkpoint. [OpenPI LIBERO results](https://github.com/Physical-Intelligence/openpi/blob/main/examples/libero/README.md#results) · [FlashRT LIBERO results](https://github.com/flashrt-project/FlashRT/blob/66b18eb766e73e2fcad406bc622bd3bfd70664c1/README.md)
+Both runtimes used the same ten evaluation seeds (21–30) and 500 episodes per seed, with 50 fixed initial states per task. The rollout used two cameras, five-action replanning, ten settling steps, a 520-step limit, and clipping before quantile action decoding. SD is the sample standard deviation across rounds, in percentage points. The OpenPI authors separately report 92.4% for this checkpoint.
 
 ### Step 2. Download and convert the OpenPI checkpoint
 
@@ -77,7 +84,8 @@ From the host directory created in Step 1, start the FlashRT container. Mount th
 
 ```bash
 mkdir -p pi05/models pi05/results
-docker run --rm -it --runtime=nvidia --gpus all --shm-size=8g   -v "$PWD/pi05/models:/models" -v "$PWD/pi05/results:/results"   "$FLASHRT_IMAGE"
+docker run --rm -it --runtime=nvidia --gpus all --shm-size=8g \
+  -v "$PWD/pi05/models:/models" -v "$PWD/pi05/results:/results" "$FLASHRT_IMAGE"
 ```
 
 Set the paths inside the container. If you already have the official converted weights, mount them under `/models`, set `PI05` to their directory, and skip the conversion. The checkpoint should contain `model.safetensors`, `config.json`, and `assets/physical-intelligence/libero/norm_stats.json`.
@@ -91,9 +99,12 @@ To download and convert the official checkpoint, run the following inside the co
 
 ```bash
 export OPENPI_DATA_HOME=/models/openpi-cache
-JAX_CHECKPOINT="$("$REF/openpi-venv/bin/python" -c   'from openpi.shared import download; print(download.maybe_download("gs://openpi-assets/checkpoints/pi05_libero"))')"
+JAX_CHECKPOINT="$("$REF/openpi-venv/bin/python" -c \
+  'from openpi.shared import download; print(download.maybe_download("gs://openpi-assets/checkpoints/pi05_libero"))')"
 
-"$REF/openpi-venv/bin/python" "$REF/openpi/examples/convert_jax_model_to_pytorch.py"   --config-name pi05_libero --checkpoint-dir "$JAX_CHECKPOINT"   --output-path "$PI05" --precision bfloat16
+"$REF/openpi-venv/bin/python" "$REF/openpi/examples/convert_jax_model_to_pytorch.py" \
+  --config-name pi05_libero --checkpoint-dir "$JAX_CHECKPOINT" \
+  --output-path "$PI05" --precision bfloat16
 mkdir -p "$PI05/assets"
 cp -a "$JAX_CHECKPOINT/assets/." "$PI05/assets/"
 ```
@@ -103,14 +114,94 @@ cp -a "$JAX_CHECKPOINT/assets/." "$PI05/assets/"
 The script and tokenizer ship in the image. It uses eight bundled LIBERO observations to calibrate FlashRT and check action outputs against OpenPI with a fixed seed per observation.
 
 ```bash
-"$REF/openpi-venv/bin/python" examples/thor/pi05.py --checkpoint "$PI05"   --mode reference --warmup 200 --iters 1000 --output /results/pi05-reference.npz
+"$REF/openpi-venv/bin/python" examples/thor/pi05.py --checkpoint "$PI05" \
+  --mode reference --warmup 1 --iters 1 --output /results/pi05-reference.npz
 
 for mode in fp8 fp4; do
-  python examples/thor/pi05.py --checkpoint "$PI05" --mode "$mode"     --warmup 200 --iters 1000 --reference /results/pi05-reference.npz     --output "/results/pi05-$mode.npz" || break
+  python examples/thor/pi05.py --checkpoint "$PI05" --mode "$mode" \
+    --warmup 200 --iters 1000 --reference /results/pi05-reference.npz \
+    --output "/results/pi05-$mode.npz" || break
 done
 ```
 
-Expect `passed: true` in both FlashRT JSON reports, finite actions of shape `[8, 10, 7]`, mean cosine at least 0.999, and zero gripper-sign disagreements. Expect roughly **40–41 ms** for FP8 and **20–21 ms** for NVFP4 on the measured kit. Exit the container before starting the GR00T setup. [FlashRT π0.5 source installation and Python API](https://github.com/flashrt-project/FlashRT/blob/main/docs/thor/pi05.md)
+Check `pi05-fp8.json` and `pi05-fp4.json` in `/results`. Both should report `"passed": true`. The script checks for finite actions of shape `[8, 10, 7]`, mean cosine ≥ 0.999, worst-case cosine ≥ 0.995, and zero gripper-sign disagreements. Expect roughly **40–41 ms** for FP8 and **20–21 ms** for NVFP4 on the measured kit. Run `exit` to return to the host before continuing. [FlashRT π0.5 source installation and Python API](https://github.com/flashrt-project/FlashRT/blob/main/docs/thor/pi05.md)
+
+#### Time the compiled OpenPI baseline
+
+From `flashrt-thor` on the host, build the JAL OpenPI environment and export the eight observations from the FlashRT image. The runner uses the same converted checkpoint and enables OpenPI’s `max-autotune` setting. The first call compiles the model.
+
+```bash
+cd pi05
+docker run --rm --entrypoint cat "$FLASHRT_IMAGE" /opt/FlashRT/examples/thor/assets/pi05_libero.npz > input.npz
+git clone https://github.com/Physical-Intelligence/openpi.git
+(
+  set -e
+  cd openpi
+  git checkout --detach 15a9616a00943ada6c20a0f158e3adb39df2ccac
+  git submodule update --init --recursive
+  curl -fL https://www.jetson-ai-lab.com/code-samples/openpi_on_thor/download.sh -o download.sh
+  bash download.sh
+  docker build -t openpi-pi0.5:l4t-jp7.2 -f deployment_scripts/thor.Dockerfile .
+)
+bash "$RUNNER/policy.sh" benchmark
+```
+
+Expect `OpenPI max-autotune: median 131.25 ms, P95 131.73 ms` on the reference kit. The runner applies JAL’s attention-mask dtype fix and times 1,000 synchronized calls after warmup.
+
+#### Evaluate π0.5 on LIBERO-10
+
+To skip rollouts, run `cd ..` and continue to [GR00T](#isaac-gr00t-n17). Otherwise, from `flashrt-thor/pi05`, install the simulator in an isolated host environment. The policy runs in its own container. Both policies use the same scene and wrist camera setup, task text without state tokens, and per-decision noise seeds. OpenPI receives a zero state placeholder. Both decoders clip normalized actions to `[-1, 1]` before quantile unnormalization.
+
+```bash
+sudo apt-get install -y libegl1 libgl1 libglfw3 libosmesa6
+git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git
+git -C LIBERO checkout --detach 8f1084e3132a39270c3a13ebe37270a43ece2a01
+python3 -m venv .sim
+.sim/bin/pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+.sim/bin/pip install numpy==1.26.4 mujoco==3.1.6 robosuite==1.4.1 bddl==1.0.1 \
+  gym==0.26.2 opencv-python==4.11.0.86 easydict pyyaml h5py future tqdm matplotlib hydra-core packaging
+export LIBERO_CONFIG_PATH="$PWD/config" MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
+mkdir -p "$LIBERO_CONFIG_PATH" LIBERO/datasets
+base="$PWD/LIBERO/libero/libero"
+cat > "$LIBERO_CONFIG_PATH/config.yaml" <<EOF
+benchmark_root: $base
+bddl_files: $base/bddl_files
+init_states: $base/init_files
+assets: $base/assets
+datasets: $PWD/LIBERO/datasets
+EOF
+```
+
+For a quick check, run one episode per backend. Each command prints the task, trial and success flag. A failed task still counts as a completed episode. Smoke runs leave the scored results untouched.
+
+```bash
+for backend in openpi flashrt; do
+  PYTHONPATH="$PWD/LIBERO" .sim/bin/python "$RUNNER/pi05_rollout.py" "$backend" 21 --smoke
+done
+```
+
+For the full evaluation, run 10 seeds with 500 episodes per seed and backend.
+
+```bash
+(
+  set -e
+  export PYTHONPATH="$PWD/LIBERO"
+  for seed in {21..30}; do
+    for backend in openpi flashrt; do
+      .sim/bin/python "$RUNNER/pi05_rollout.py" "$backend" "$seed"
+    done
+  done
+)
+python3 "$RUNNER/summarize.py" pi05 rollouts
+cd ..
+```
+
+For a single full round, use `for seed in 21; do`. The summary checks all 50 initial states per task and reports the mean and sample standard deviation across seeds.
+
+```text
+openpi: 4593/5000, 91.86% ± 1.01 pp
+flashrt: 4712/5000, 94.24% ± 0.99 pp
+```
 
 ## Isaac GR00T N1.7
 
@@ -152,14 +243,12 @@ Each backend ran ten rounds on two Thor systems, with all ten tasks and 50 fixed
 In the host's `flashrt-thor` directory, check out the evaluation runner and the official simulator source. Download the model and backbone from Hugging Face.
 
 ```bash
-git clone --filter=blob:none --no-checkout https://github.com/flashrt-project/FlashRT.git gr00t
+git init -q gr00t
+git -C gr00t remote add origin https://github.com/adsahu-nv/FlashRT.git
 git -C gr00t sparse-checkout set evaluations/jal_groot
-git -C gr00t checkout --detach f2459ab18f168b549b2caced636193aecc97d0d7
+git -C gr00t fetch --depth 1 --filter=blob:none origin f2459ab18f168b549b2caced636193aecc97d0d7
+git -C gr00t checkout --detach FETCH_HEAD
 cd gr00t/evaluations/jal_groot
-
-SAMPLES=https://www.jetson-ai-lab.com/code-samples/flashrt-on-thor
-curl -fL "$SAMPLES/Dockerfile" -o Dockerfile.thor
-curl -fL "$SAMPLES/compare_latency.py" -o compare_latency.py
 
 mkdir -p vendor artifacts/models/nvidia
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/NVIDIA/Isaac-GR00T.git vendor/Isaac-GR00T
@@ -169,74 +258,67 @@ git -C vendor/Isaac-GR00T submodule update --init --depth 1 external_dependencie
 python3 -m venv .hf
 .hf/bin/pip install huggingface_hub==1.8.0
 .hf/bin/hf auth login
-.hf/bin/hf download nvidia/GR00T-N1.7-LIBERO   --revision 2ea293aa20ba7cf5bbf3ba17a5fbcb1a01cbfe21   --include 'libero_10/*' --local-dir artifacts/models/GR00T-N1.7-LIBERO
-.hf/bin/hf download nvidia/Cosmos-Reason2-2B   --revision 9ce19a195e423419c349abfc86fd07178b230561   --local-dir artifacts/models/nvidia/Cosmos-Reason2-2B
+.hf/bin/hf download nvidia/GR00T-N1.7-LIBERO \
+  --revision 2ea293aa20ba7cf5bbf3ba17a5fbcb1a01cbfe21 \
+  --include 'libero_10/*' --local-dir artifacts/models/GR00T-N1.7-LIBERO
+.hf/bin/hf download nvidia/Cosmos-Reason2-2B \
+  --revision 9ce19a195e423419c349abfc86fd07178b230561 \
+  --local-dir artifacts/models/nvidia/Cosmos-Reason2-2B
 ```
 
-[Dockerfile](/code-samples/flashrt-on-thor/Dockerfile) · [Latency runner](/code-samples/flashrt-on-thor/compare_latency.py)
-
-Make a small checkpoint overlay that points to the downloaded backbone. It links the original weight shards and retains both camera keys.
+Create a local overlay for offline use. The helper checks both camera keys and the four denoising steps, links the weight shards, and points the configuration copies at the local Cosmos backbone.
 
 ```bash
-python3 - <<'PY'
-import json
-import os
-from pathlib import Path
-
-models = Path("artifacts/models")
-source = models / "GR00T-N1.7-LIBERO/libero_10"
-overlay = models / "groot-libero-twocam"
-overlay.mkdir()
-for path in source.iterdir():
-    if path.name not in {"config.json", "processor_config.json", ".cache"}:
-        (overlay / path.name).symlink_to(os.path.relpath(path, overlay))
-
-backbone = "/comparison/artifacts/models/nvidia/Cosmos-Reason2-2B"
-config = json.loads((source / "config.json").read_text())
-processor = json.loads((source / "processor_config.json").read_text())
-assert config["num_inference_timesteps"] == 4
-kwargs = processor["processor_kwargs"]
-video = kwargs["modality_configs"]["libero_sim"]["video"]
-assert video["modality_keys"] == ["image", "wrist_image"] and video["delta_indices"] == [0]
-config["model_name"] = kwargs["model_name"] = backbone
-for name, data in [("config.json", config), ("processor_config.json", processor)]:
-    (overlay / name).write_text(json.dumps(data, indent=2))
-print("Cameras:", video["modality_keys"], "history indices:", video["delta_indices"])
-PY
+python3 "$RUNNER/compare_latency.py" checkpoint
 ```
 
 Expected: `Cameras: ['image', 'wrist_image'] history indices: [0]`.
 
 ### Step 5. Build the simulator container and verify GR00T inference
 
-The derived image adds the LIBERO simulator to the pinned FlashRT image. Run PyTorch, FlashRT FP8, and FlashRT NVFP4 in separate containers with the same prepared inputs.
+Build FlashRT’s LIBERO image first. The tutorial layer adds Gymnasium and selects EGL for rendering. Run PyTorch, FlashRT FP8, and FlashRT NVFP4 in separate containers with the same prepared inputs.
 
 ```bash
-docker build --build-arg BASE_IMAGE="$FLASHRT_IMAGE"   -f Dockerfile.thor -t flashrt-gr00t-thor:local scripts
+docker build --build-arg BASE_IMAGE="$FLASHRT_IMAGE" \
+  --build-arg SIM_PYTHON=/opt/reference/groot-venv/bin/python \
+  -f scripts/Dockerfile.libero -t flashrt-libero:local scripts
+docker build -f "$RUNNER/Dockerfile" -t flashrt-gr00t-thor:local scripts
 
 run_gr00t() {
-  docker run --rm --pull never --network none --runtime nvidia --gpus all     --shm-size=8g -v "$PWD:/comparison" flashrt-gr00t-thor:local "$@"
+  docker run --rm --pull never --network none --runtime nvidia --gpus all \
+    --shm-size=8g -v "$PWD:/comparison" -v "$RUNNER:/runner:ro" flashrt-gr00t-thor:local "$@"
 }
 run_gr00t scripts/check_simulator_imports.py
 
 checkpoint=/comparison/artifacts/models/groot-libero-twocam
 isaac=/comparison/vendor/Isaac-GR00T
-run_gr00t compare_latency.py prepare --checkpoint "$checkpoint" --output artifacts/latency
-run_gr00t compare_latency.py measure torch --checkpoint "$checkpoint"   --source "$isaac" --output artifacts/latency
-run_gr00t compare_latency.py measure flashrt-fp8 --checkpoint "$checkpoint" --output artifacts/latency
-run_gr00t compare_latency.py measure flashrt --checkpoint "$checkpoint" --output artifacts/latency
-run_gr00t compare_latency.py summarize --output artifacts/latency
+run_gr00t /runner/compare_latency.py prepare --checkpoint "$checkpoint" --output artifacts/latency
+run_gr00t /runner/compare_latency.py measure torch --checkpoint "$checkpoint" \
+  --source "$isaac" --output artifacts/latency
+run_gr00t /runner/compare_latency.py measure flashrt-fp8 --checkpoint "$checkpoint" --output artifacts/latency
+run_gr00t /runner/compare_latency.py measure flashrt --checkpoint "$checkpoint" --output artifacts/latency
+run_gr00t /runner/compare_latency.py summarize --output artifacts/latency
 ```
 
-The simulator check should find ten tasks. Each timed policy returns finite actions with shape `[1, 16, 7]`. The summary checks the preprocessed inputs and writes `artifacts/latency/latency.json` with 900 timings per backend, median and P95, and per-task action error against PyTorch. For a quick check, add `--smoke` to `prepare` and use a separate output directory throughout. Smoke mode times three calls per backend on one task.
+The simulator check should find ten tasks. Each policy returns finite actions with shape `[1, 16, 7]`. Open `artifacts/latency/latency.json` and check these fields.
+
+| Field | Expected result |
+| --- | --- |
+| `matched_processed_inputs` | `true` across all three backends |
+| `results` | 900 calls per backend, with median and P95 latency in milliseconds |
+| `action_agreement` | One comparison against PyTorch per task and precision. On the reference kit, all six cosine scores exceeded 0.999. |
+
+For a quick check, add `--smoke` to `prepare` and use a separate output directory throughout. Smoke mode times three calls per backend on one task.
 
 ### Step 6. Run a GR00T LIBERO-10 rollout
 
-This optional simulation test scores all 500 episodes per backend for one seed. It takes several hours on one Thor.
+Calibrate once per task, then reuse those captures across all ten seeds. Each round scores 500 episodes per backend. To try one round, run `run_round 20261026` in place of the seed loop.
 
 ```bash
 captures=/comparison/artifacts/captures/libero-suite
-run_gr00t -m groot_compare.libero_suite calibrate   --output artifacts/rollouts/setup --checkpoint "$checkpoint" --source-dir "$isaac"   --calibration-dir "$captures" --seed 20261026
+run_gr00t -m groot_compare.libero_suite calibrate \
+  --output artifacts/rollouts/setup --checkpoint "$checkpoint" --source-dir "$isaac" \
+  --calibration-dir "$captures" --seed 20261026
 
 run_round() (
   set -e
@@ -244,16 +326,24 @@ run_round() (
   output="artifacts/rollouts/seed-$seed"
   for task in {0..9}; do
     for backend in torch flashrt; do
-      run_gr00t -m groot_compare.libero_suite "$backend" "$task"         --output "$output" --seed "$seed" --checkpoint "$checkpoint"         --source-dir "$isaac" --calibration-dir "$captures"
+      run_gr00t -m groot_compare.libero_suite "$backend" "$task" \
+        --output "$output" --seed "$seed" --checkpoint "$checkpoint" \
+        --source-dir "$isaac" --calibration-dir "$captures"
     done
   done
 )
-run_round 20261026
+for seed in {20261026..20261030} {20261102..20261106}; do
+  run_round "$seed" || break
+done
+python3 "$RUNNER/summarize.py" groot artifacts/rollouts
 ```
 
-Look for ten completed `results.json` files per backend, each with 50 episodes. The runner executes eight actions per decision, uses five settling steps, and allows up to 720 control steps. FlashRT reuses one reserved calibration observation per task, separate from the 50 scored states.
+The policy executes eight actions per decision after five settling steps, with a 720-step limit. The summary reads ten `results.json` files per seed and backend, checks state coverage and recomputes the totals.
 
-To match the ten-round seed list, repeat `run_round` with `20261027 20261028 20261029 20261030 20261102 20261103 20261104 20261105 20261106`.
+```text
+torch: 4457/5000, 89.14% ± 1.57 pp
+flashrt: 4463/5000, 89.26% ± 1.01 pp
+```
 
 ## Troubleshooting
 
@@ -265,15 +355,17 @@ To match the ten-round seed list, repeat `run_round` with `20261027 20261028 202
 | GR00T backbone fails to load offline | Check the `nvidia/Cosmos-Reason2-2B` directory and bind mount used by the checkpoint overlay. |
 | Simulator cannot initialize EGL | Check the NVIDIA Container Toolkit and container graphics capability. Run `scripts/check_simulator_imports.py` before the benchmark. |
 
-After benchmarking, restore the clock settings saved in Step 1 on the host.
+If you saved the clocks in Step 1, restore them on the host after benchmarking.
 
 ```bash
-sudo jetson_clocks --restore "$clock_settings"
+sudo jetson_clocks --restore "$HOME/jetson-clocks.conf"
 ```
 
 ## References
 
+- [FlashRT](https://github.com/flashrt-project/FlashRT) · [Jetson Thor Docker guide](https://github.com/flashrt-project/FlashRT/blob/main/docker/README.md#thor)
+- [GR00T evaluation harness](https://github.com/adsahu-nv/FlashRT/tree/f2459ab18f168b549b2caced636193aecc97d0d7/evaluations/jal_groot)
 - [FlashRT on Thor source and Docker guides](https://github.com/flashrt-project/FlashRT/tree/main/docs/thor)
-- [Physical Intelligence OpenPI](https://github.com/Physical-Intelligence/openpi)
+- [Physical Intelligence OpenPI](https://github.com/Physical-Intelligence/openpi) · [LIBERO results](https://github.com/Physical-Intelligence/openpi/blob/main/examples/libero/README.md#results)
 - [NVIDIA Isaac GR00T](https://github.com/NVIDIA/Isaac-GR00T)
 - Jetson AI Lab deployment guides for [OpenPi π0.5](https://www.jetson-ai-lab.com/tutorials/openpi_on_thor/) and [Isaac GR00T N1.7](https://www.jetson-ai-lab.com/tutorials/groot_n17_on_thor/)
