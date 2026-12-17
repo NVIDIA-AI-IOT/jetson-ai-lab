@@ -76,6 +76,21 @@ serving:
         --lazy-mode on \
         --load-mode mmap \
         --cache-ram 0
+    - engine: "TensorRT Edge-LLM"
+      type: "Python Wheel"
+      modules_supported:
+        - thor_t5000
+        - orin_agx_64
+      install_command: |-
+        python3 -m venv --system-site-packages .venv-edgellm
+        source .venv-edgellm/bin/activate
+        python -m pip install --upgrade pip
+        python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+      serve_command_thor: >-
+        trtedge serve google/gemma-4-E4B-it --enable-auto-tool-choice --speculative-config '{"method":"mtp","model":"google/gemma-4-E4B-it-assistant","num_speculative_tokens":3}'
+      serve_command_orin: >-
+        trtedge serve google/gemma-4-E4B-it --enable-auto-tool-choice --speculative-config '{"method":"mtp","model":"google/gemma-4-E4B-it-assistant","num_speculative_tokens":3}'
+
 ---
 
 Gemma 4 E4B is a lightweight Gemma 4 model that can be served locally on Jetson with `llama.cpp`. In Google's launch material, E4B is framed as the stronger edge-focused sibling to E2B, combining on-device efficiency with materially better coding, reasoning, and multimodal performance.

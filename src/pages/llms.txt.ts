@@ -29,7 +29,7 @@ const MODEL_SECTIONS: { name: string; families: string[] }[] = [
 	},
 	{
 		name: 'Alibaba Qwen Models',
-		families: ['Alibaba Qwen3', 'Alibaba Qwen3.5', 'Alibaba Qwen3.6'],
+		families: ['Alibaba Qwen3', 'Alibaba Qwen3.5', 'Alibaba Qwen3.6', 'Alibaba Qwen3.8', 'Alibaba Qwen4'],
 	},
 	{
 		name: 'OpenAI Models',
@@ -63,7 +63,7 @@ const HEADER = `# Jetson AI Lab
 
 > Jetson AI Lab is NVIDIA's open-source resource for deploying generative AI on NVIDIA Jetson edge devices (Orin Nano, AGX Orin, Thor). It provides tutorials, model deployment guides, and benchmarks for running LLMs, VLMs, and VLA models locally on Jetson hardware.
 
-Jetson AI Lab covers the full workflow: initial device setup, inference engine installation (vLLM, Ollama, llama.cpp, TensorRT), model deployment, fine-tuning, and benchmarking. All content targets on-device edge AI — no cloud required.
+Jetson AI Lab covers the full workflow: initial device setup, inference engine installation (vLLM, llama.cpp, Ollama, TensorRT Edge-LLM), model deployment, fine-tuning, and benchmarking. All content targets on-device edge AI — no cloud required.
 
 - Source code: https://github.com/NVIDIA-AI-IOT/jetson-ai-lab
 - Full documentation: ${SITE}/llms-full.txt
@@ -91,7 +91,7 @@ Jetson AI Lab covers the full workflow: initial device setup, inference engine i
 - [Fine-tune LLMs on Jetson](${SITE}/tutorials/finetune-on-jetson/): Fine-tune large language models directly on Jetson using PyTorch and Hugging Face TRL — Full SFT (4B), LoRA (9B), and QLoRA (27B)
 - [Optimize Models with NVIDIA Model Optimizer](${SITE}/tutorials/modelopt-on-jetson/): Quantize Hugging Face models to NVFP4 on Jetson Thor and deploy them with vLLM
 - [Optimize Models with Unsloth](${SITE}/tutorials/unsloth-on-jetson/): Fine-tune, convert, and deploy language models on Jetson with Unsloth and llama.cpp
-- [TensorRT Edge-LLM on Jetson](${SITE}/tutorials/tensorrt-edge-llm/): Use NVIDIA TensorRT Edge-LLM for quantization, ONNX export, engine builds, and pure C++ on-device inference
+- [TensorRT Edge-LLM on Jetson](${SITE}/tutorials/tensorrt-edge-llm/): Install the TensorRT Edge-LLM 0.12.1 Python wheel and serve LLMs and VLMs on Jetson with trtedge serve, OpenAI-compatible APIs, and speculative decoding
 
 ## Applications
 

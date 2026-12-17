@@ -45,16 +45,16 @@ serving:
       serve_command_thor: >-
         sudo docker run -it --rm --pull always --runtime=nvidia --network host -v ~/.cache/huggingface:/root/.cache/huggingface ghcr.io/nvidia-ai-iot/llama_cpp:latest-jetson-thor llama-server -hf ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF:Q4_0 -hfd apolo13x/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-DFlash-GGUF --spec-type draft-dflash -ngl all -ngld all -fa on --jinja --temp 1.0 --top-p 0.95 --host 0.0.0.0 --port 8080
     - engine: "TensorRT Edge-LLM"
-      type: "Container"
+      type: "Python Wheel"
       modules_supported:
         - thor_t5000
-        - thor_t4000
       install_command: |-
-        mkdir -p "$HOME/tensorrt-edgellm-workspace" "$HOME/.cache/huggingface"
-        curl -fsSL https://www.jetson-ai-lab.com/code-samples/tensorrt_edge_llm/run_nemotron35_lightning.sh -o "$HOME/run-nemotron35-lightning"
-        chmod +x "$HOME/run-nemotron35-lightning"
-      serve_command_thor: |-
-        sudo docker run -it --rm --pull always --ipc=host --runtime=nvidia --network host -v "$HOME/run-nemotron35-lightning:/usr/local/bin/run-nemotron35-lightning:ro" -v "tensorrt-edgellm-0100-build:/opt/TensorRT-Edge-LLM/build" -v "$HOME/tensorrt-edgellm-workspace:/data/edgellm" -v "$HOME/.cache/huggingface:/data/models/huggingface" ghcr.io/nvidia-ai-iot/tensorrt_edge_llm:0.10.0-thor run-nemotron35-lightning --stage serve
+        python3 -m venv --system-site-packages .venv-edgellm
+        source .venv-edgellm/bin/activate
+        python -m pip install --upgrade pip
+        python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+      serve_command_thor: >-
+        trtedge serve nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 --enable-auto-tool-choice --speculative-config '{"method":"dspark","model":"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark"}'
 ---
 
 NVIDIA Nemotron 3.5 Lightning is a fast, open-weight 30B Mixture-of-Experts model that activates only 3B parameters per token. It brings performance close to the much larger Nemotron 3 Super while remaining practical for local coding assistants, research agents, tool-calling workflows, and other always-on applications.
@@ -91,11 +91,7 @@ The vLLM server exposes an OpenAI-compatible API on port `8000` with reasoning p
 
 ## TensorRT Edge-LLM on Jetson Thor
 
-The TensorRT Edge-LLM command is an experimental, **Thor-only** NVFP4 path. Its default engine is intentionally conservative: batch size 1, maximum input length 2048 tokens, and KV-cache capacity 2200 tokens. The model's 1M-token capability is not enabled by this engine configuration.
-
-Standard OpenAI-compatible chat completions are validated on Jetson AGX Thor. For tool calling, structured reasoning parsing, or speculative decoding, use the vLLM command above.
-
-The helper serves on port `8000` by default. If that port is already in use, append `--port 8001` after `--stage serve` in the Docker command, then use port `8001` for the OpenAI-compatible API.
+Install the TensorRT Edge-LLM 0.12.1 Python wheel (`pip install "tensorrt-edgellm[runtime]==0.12.1"`) and run `trtedge serve` directly — no Docker container, source build, or manual ONNX export is required. The first launch compiles and caches the NVFP4 base and DSpark draft TensorRT engines automatically under `~/.cache/tensorrt-edgellm` and serves an OpenAI-compatible API on port `8000` with automatic reasoning and tool-call parsing. See the [TensorRT Edge-LLM tutorial](/tutorials/tensorrt-edge-llm/) for sizing options like `--max-input-len`, `--max-kv-cache-capacity`, and `--enable-in-flight-batching`.
 
 ## Additional Resources
 

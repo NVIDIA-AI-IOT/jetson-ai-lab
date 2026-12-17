@@ -70,6 +70,21 @@ supported_inference_engines:
           --port 8080 \
           --alias my_model \
           --jinja
+  - engine: "TensorRT Edge-LLM"
+    type: "Python Wheel"
+    modules_supported:
+      - thor_t5000
+      - orin_agx_64
+    install_command: |-
+      python3 -m venv --system-site-packages .venv-edgellm
+      source .venv-edgellm/bin/activate
+      python -m pip install --upgrade pip
+      python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+    serve_command_thor: >-
+      trtedge serve RedHatAI/gemma-4-12B-it-NVFP4 --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"z-lab/gemma4-12B-it-DFlash"}'
+    serve_command_orin: >-
+      trtedge serve google/gemma-4-12B-it-qat-w4a16-ct --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"z-lab/gemma4-12B-it-DFlash"}'
+
 ---
 
 Gemma 4 12B is Google's mid-size dense Gemma 4 model — the step up from the edge-sized E2B/E4B variants for workloads that need stronger reasoning while fitting on a single Jetson. This page covers Google's official **quantization-aware-trained** checkpoints: **W4A16** for vLLM and **Q4_0 GGUF** for llama.cpp, on Thor and AGX Orin.

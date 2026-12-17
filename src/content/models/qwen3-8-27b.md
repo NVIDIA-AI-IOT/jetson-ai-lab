@@ -44,6 +44,21 @@ serving:
         sudo docker run -it --rm --pull always --runtime=nvidia --network host -v ~/.cache/huggingface:/root/.cache/huggingface ghcr.io/nvidia-ai-iot/llama_cpp:latest-jetson-thor llama-server -hf unsloth/Qwen3.8-27B-GGUF:Q4_K_M -ngl all --spec-type draft-mtp --spec-draft-n-max 3 --jinja --temp 1.0 --top-k 20 --min-p 0.0 --host 0.0.0.0 --port 8080
       serve_command_orin: >-
         sudo docker run -it --rm --pull always --runtime=nvidia --network host -v ~/.cache/huggingface:/root/.cache/huggingface ghcr.io/nvidia-ai-iot/llama_cpp:latest-jetson-orin llama-server -hf unsloth/Qwen3.8-27B-GGUF:Q4_K_M -ngl all --spec-type draft-mtp --spec-draft-n-max 3 --jinja --temp 1.0 --top-k 20 --min-p 0.0 --host 0.0.0.0 --port 8080
+    - engine: "TensorRT Edge-LLM"
+      type: "Python Wheel"
+      modules_supported:
+        - thor_t5000
+        - orin_agx_64
+      install_command: |-
+        python3 -m venv --system-site-packages .venv-edgellm
+        source .venv-edgellm/bin/activate
+        python -m pip install --upgrade pip
+        python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+      serve_command_thor: >-
+        trtedge serve nvidia/Qwen3.8-27B-NVFP4 --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"z-lab/Qwen3.8-27B-DFlash2"}'
+      serve_command_orin: >-
+        trtedge serve RedHatAI/Qwen3.8-27B-INT4 --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"z-lab/Qwen3.8-27B-DFlash2"}'
+
 ---
 
 Qwen3.8 27B is Qwen's dense, open-weight vision-language model for coding, professional work, research, and long-horizon agentic tasks. It brings the strongest generation of Qwen open models to a deployment-friendly size, with better planning and stronger handling of tool and environment feedback for more reliable multi-step task completion.

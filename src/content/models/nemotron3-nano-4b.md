@@ -65,6 +65,21 @@ supported_inference_engines:
           --alias my_model \
           --n-gpu-layers 999 \
           --jinja
+  - engine: "TensorRT Edge-LLM"
+    type: "Python Wheel"
+    modules_supported:
+      - thor_t5000
+      - orin_agx_64
+    install_command: |-
+      python3 -m venv --system-site-packages .venv-edgellm
+      source .venv-edgellm/bin/activate
+      python -m pip install --upgrade pip
+      python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+    serve_command_thor: >-
+      trtedge serve nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8 --enable-auto-tool-choice
+    serve_command_orin: >-
+      trtedge serve nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16 --enable-auto-tool-choice
+
 ---
 
 Nemotron3 Nano 4B is a compact NVIDIA language model that can be served locally on Jetson Orin and Jetson Thor with `vLLM` or `llama.cpp`, both through an OpenAI-compatible API.

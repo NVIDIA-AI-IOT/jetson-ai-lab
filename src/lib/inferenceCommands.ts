@@ -166,9 +166,8 @@ export function moduleById(id: string): JetsonModuleSpec | undefined {
 }
 
 const ENGINE_KEY_ALIASES: Readonly<Record<string, string>> = {
-	edgemllm: 'edgemllm',
-	edgellm: 'edgemllm',
-	tensorrtedgellm: 'edgemllm',
+	edgellm: 'edgellm',
+	tensorrtedgellm: 'edgellm',
 };
 
 export function normalizeEngineKey(s: string): string {

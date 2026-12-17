@@ -70,6 +70,21 @@ serving:
             --lazy-mode on \
             --load-mode mmap \
             --cache-ram 0
+    - engine: "TensorRT Edge-LLM"
+      type: "Python Wheel"
+      modules_supported:
+        - thor_t5000
+        - orin_agx_64
+      install_command: |-
+        python3 -m venv --system-site-packages .venv-edgellm
+        source .venv-edgellm/bin/activate
+        python -m pip install --upgrade pip
+        python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+      serve_command_thor: >-
+        trtedge serve nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16 --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-DFlash"}'
+      serve_command_orin: >-
+        trtedge serve nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16 --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-DFlash"}'
+
 ---
 
 ## Get started with Nemotron 3.5 Bolt on Jetson
