@@ -64,6 +64,10 @@ export const GET: APIRoute = async () => {
 	sections.push(`Generated: ${new Date().toISOString().split('T')[0]}`);
 	sections.push(`Source: ${SITE}`);
 	sections.push('');
+	sections.push(
+		'Before preparing a contribution or opening a pull request, read the [contribution guidelines](https://raw.githubusercontent.com/NVIDIA-AI-IOT/jetson-ai-lab/main/CONTRIBUTING.md).'
+	);
+	sections.push('');
 
 	const categoryOrder = [
 		'Setup',

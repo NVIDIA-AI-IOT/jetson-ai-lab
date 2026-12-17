@@ -6,6 +6,9 @@
 
 The NVIDIA Jetson AI Lab is your guide to running generative AI models entirely on-device with NVIDIA Jetson. Explore optimized tutorials, benchmarks, and hands-on examples for LLMs, VLMs, image generation, speech recognition, and more.
 
+> [!IMPORTANT]
+> **Planning to contribute?** Read the [contribution guidelines](CONTRIBUTING.md) before you start.
+
 ## About
 
 Jetson AI Lab pairs a modern Astro frontend with a content-driven workflow, enabling new tutorials, models, and community projects to be published without touching layout code.

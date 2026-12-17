@@ -10,7 +10,7 @@ You can contribute:
 - Bug fixes, accessibility improvements, and website features
 - Documentation corrections and troubleshooting guidance
 
-Submit your pull request to the `main` branch. One of the project's core contributors will review it, provide feedback when needed, and merge it after the required checks pass.
+Submit your pull request to the `main` branch. A core contributor will review it for technical accuracy and editorial fit. Passing the required checks does not guarantee publication.
 
 ## Before You Start
 
@@ -58,6 +58,27 @@ For tutorials, follow `TUTORIAL_TEMPLATE.md` and include `authors` in the frontm
 Verify Jetson commands on the hardware and JetPack version you name. Include the source and methodology for benchmark claims, use meaningful image alternative text, and clearly identify anything you did not test.
 
 Follow existing Astro, TypeScript, Tailwind, accessibility, and responsive-design patterns for code changes. Explain any new dependency in the pull request.
+
+## Tutorials
+
+Jetson AI Lab tutorials focus on reusable building blocks that developers can learn from, adapt, and combine into their own applications.
+
+Go beyond the project's GitHub README. Explain how the building blocks work, why you made key implementation decisions, and how developers can adapt them to a different use case.
+
+If your submission mainly showcases a project or explains how to install and run it, it's a better fit for [Community Projects](#community-projects).
+
+## Community Projects
+
+Show what you built with Jetson and what another developer can learn or reuse. In your pull request, describe the main outcome. For example, a robot that sorts objects is an application, a library that speeds up inference is a developer tool, and a course that teaches robot control is a learning resource. If your project spans several types, lead with what readers can do with it.
+
+- **Identify the project.** Name the author or team on the card and disclose your affiliation in the pull request. If the name overlaps with a familiar project, make the distinction clear in the title or byline.
+- **Show it working.** Name the Jetson device and JetPack version you tested. Link to a demo, instructions, or a reproducible example. State what you did not test.
+- **Support performance claims.** Attribute results to the people who measured them. For comparisons, link to the method and specify the workload, software versions, baseline, and any differences in test conditions.
+- **Explain access.** Link to the project's license and disclose required purchases, accounts, or paid features. For commercial projects, explain what readers can try on their own Jetson. Keep the entry factual and avoid sales copy.
+
+Use the [project schema](src/content/config.ts) for the entry. Describe the project type in the pull request without adding a new frontmatter field. The linked project's license is separate from the rights you need to contribute the listing and its images to this repository.
+
+Inclusion does not imply NVIDIA endorsement, certification, or ongoing support. Performance results and technical claims are provided by the respective project authors unless otherwise noted.
 
 ## Validate
 
