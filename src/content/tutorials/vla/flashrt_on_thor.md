@@ -47,12 +47,12 @@ docker pull "$FLASHRT_IMAGE"
 git init -q FlashRT
 git -C FlashRT remote add origin https://github.com/flashrt-project/FlashRT.git
 git -C FlashRT sparse-checkout set examples/thor/libero
-git -C FlashRT fetch --depth 1 --filter=blob:none origin 97a4d57d398594d22c8fc5df103be905de395b01
+git -C FlashRT fetch --depth 1 --filter=blob:none origin 1dcf71f378f076de80d1ed8d0221a8d6a060ad93
 git -C FlashRT checkout --detach FETCH_HEAD
 export RUNNER="$PWD/FlashRT/examples/thor/libero"
 ```
 
-Keep this host shell open. The commands below use `FLASHRT_IMAGE` for inference and `RUNNER` for the [FlashRT evaluation scripts](https://github.com/flashrt-project/FlashRT/tree/97a4d57d398594d22c8fc5df103be905de395b01/examples/thor/libero).
+Keep this host shell open. The commands below use `FLASHRT_IMAGE` for inference and `RUNNER` for the [FlashRT evaluation scripts](https://github.com/flashrt-project/FlashRT/tree/1dcf71f378f076de80d1ed8d0221a8d6a060ad93/examples/thor/libero).
 
 ## OpenPI Pi0.5
 
@@ -364,7 +364,7 @@ sudo jetson_clocks --restore "$HOME/jetson-clocks.conf"
 ## References
 
 - [FlashRT](https://github.com/flashrt-project/FlashRT) · [Jetson Thor Docker guide](https://github.com/flashrt-project/FlashRT/blob/main/docker/README.md#thor)
-- [GR00T evaluation scripts in FlashRT](https://github.com/flashrt-project/FlashRT/tree/97a4d57d398594d22c8fc5df103be905de395b01/examples/thor/libero/gr00t)
+- [GR00T evaluation scripts in FlashRT](https://github.com/flashrt-project/FlashRT/tree/1dcf71f378f076de80d1ed8d0221a8d6a060ad93/examples/thor/libero/gr00t)
 - [FlashRT on Thor source and Docker guides](https://github.com/flashrt-project/FlashRT/tree/main/docs/thor)
 - [Physical Intelligence OpenPI](https://github.com/Physical-Intelligence/openpi) · [LIBERO results](https://github.com/Physical-Intelligence/openpi/blob/main/examples/libero/README.md#results)
 - [NVIDIA Isaac GR00T](https://github.com/NVIDIA/Isaac-GR00T)
