@@ -44,12 +44,15 @@ export FLASHRT_IMAGE=ghcr.io/flashrt-project/flashrt-thor:thor-v0.2.0
 mkdir -p flashrt-thor
 cd flashrt-thor
 docker pull "$FLASHRT_IMAGE"
-git clone --depth 1 --filter=blob:none --sparse https://github.com/flashrt-project/FlashRT.git
+git init -q FlashRT
+git -C FlashRT remote add origin https://github.com/flashrt-project/FlashRT.git
 git -C FlashRT sparse-checkout set examples/thor/libero
+git -C FlashRT fetch --depth 1 --filter=blob:none origin 97a4d57d398594d22c8fc5df103be905de395b01
+git -C FlashRT checkout --detach FETCH_HEAD
 export RUNNER="$PWD/FlashRT/examples/thor/libero"
 ```
 
-Keep this host shell open. The commands below use `FLASHRT_IMAGE` for inference and `RUNNER` for the [FlashRT evaluation scripts](https://github.com/flashrt-project/FlashRT/tree/main/examples/thor/libero).
+Keep this host shell open. The commands below use `FLASHRT_IMAGE` for inference and `RUNNER` for the [FlashRT evaluation scripts](https://github.com/flashrt-project/FlashRT/tree/97a4d57d398594d22c8fc5df103be905de395b01/examples/thor/libero).
 
 ## OpenPI Pi0.5
 
@@ -240,15 +243,12 @@ Each backend ran ten rounds on two Thor systems, with all ten tasks and 50 fixed
 
 ### Step 4. Download GR00T and prepare the two-camera checkpoint
 
-In the host's `flashrt-thor` directory, check out the evaluation runner and the official simulator source. Download the model and backbone from Hugging Face.
+From the host's `flashrt-thor` directory, copy the GR00T evaluation scripts from the official FlashRT checkout in Step 1. Then fetch the simulator source and download the model and backbone from Hugging Face.
 
 ```bash
-git init -q gr00t
-git -C gr00t remote add origin https://github.com/adsahu-nv/FlashRT.git
-git -C gr00t sparse-checkout set evaluations/jal_groot
-git -C gr00t fetch --depth 1 --filter=blob:none origin f2459ab18f168b549b2caced636193aecc97d0d7
-git -C gr00t checkout --detach FETCH_HEAD
-cd gr00t/evaluations/jal_groot
+mkdir -p gr00t
+cd gr00t
+cp -R "$RUNNER/gr00t/groot_compare" "$RUNNER/gr00t/scripts" .
 
 mkdir -p vendor artifacts/models/nvidia
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/NVIDIA/Isaac-GR00T.git vendor/Isaac-GR00T
@@ -364,7 +364,7 @@ sudo jetson_clocks --restore "$HOME/jetson-clocks.conf"
 ## References
 
 - [FlashRT](https://github.com/flashrt-project/FlashRT) · [Jetson Thor Docker guide](https://github.com/flashrt-project/FlashRT/blob/main/docker/README.md#thor)
-- [GR00T evaluation harness](https://github.com/adsahu-nv/FlashRT/tree/f2459ab18f168b549b2caced636193aecc97d0d7/evaluations/jal_groot)
+- [GR00T evaluation scripts in FlashRT](https://github.com/flashrt-project/FlashRT/tree/97a4d57d398594d22c8fc5df103be905de395b01/examples/thor/libero/gr00t)
 - [FlashRT on Thor source and Docker guides](https://github.com/flashrt-project/FlashRT/tree/main/docs/thor)
 - [Physical Intelligence OpenPI](https://github.com/Physical-Intelligence/openpi) · [LIBERO results](https://github.com/Physical-Intelligence/openpi/blob/main/examples/libero/README.md#results)
 - [NVIDIA Isaac GR00T](https://github.com/NVIDIA/Isaac-GR00T)
