@@ -66,6 +66,7 @@ const HEADER = `# Jetson AI Lab
 Jetson AI Lab covers the full workflow: initial device setup, inference engine installation (vLLM, Ollama, llama.cpp, TensorRT), model deployment, fine-tuning, and benchmarking. All content targets on-device edge AI — no cloud required.
 
 - Source code: https://github.com/NVIDIA-AI-IOT/jetson-ai-lab
+- [Contribution guidelines](https://raw.githubusercontent.com/NVIDIA-AI-IOT/jetson-ai-lab/main/CONTRIBUTING.md): Read before preparing a contribution or opening a pull request.
 - Full documentation: ${SITE}/llms-full.txt
 
 ## Getting Started
