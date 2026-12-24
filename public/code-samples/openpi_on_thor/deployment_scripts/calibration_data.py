@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Calibration data loading utilities for FP8/NVFP4 quantization."""
 
+import gc
 import torch
 from torch.utils.data import Dataset, DataLoader
 
@@ -19,6 +20,7 @@ class CalibrationDataset(Dataset):
         num_samples: int = 32,
         device: str = "cuda",
         compute_dtype=torch.float16,
+        input_transform=None,
     ):
         """Initialize calibration dataset.
 
@@ -28,12 +30,19 @@ class CalibrationDataset(Dataset):
             num_samples: Number of calibration samples to load
             device: Device to load data on
             compute_dtype: Dtype for tensors (default: torch.float16)
+            input_transform: Optional pre-built policy input transform (avoids loading a duplicate model)
         """
         print("  Initializing calibration dataset...")
 
-        policy = policy_config.create_trained_policy(config_obj, checkpoint_dir)
-        self.input_transform = policy._input_transform
-        self.policy = policy
+        if input_transform is not None:
+            self.input_transform = input_transform
+        else:
+            policy = policy_config.create_trained_policy(config_obj, checkpoint_dir)
+            self.input_transform = policy._input_transform
+            del policy
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
         self.device = device
         self._pytorch_device = device
@@ -132,6 +141,7 @@ def load_calibration_data(
     device: str = "cuda",
     batch_size: int = 1,
     compute_dtype=torch.float16,
+    input_transform=None,
 ):
     """Load calibration data from dataset for FP8/NVFP4 quantization.
 
@@ -154,6 +164,7 @@ def load_calibration_data(
             num_samples=num_samples,
             device=device,
             compute_dtype=compute_dtype,
+            input_transform=input_transform,
         )
 
         data_loader = DataLoader(

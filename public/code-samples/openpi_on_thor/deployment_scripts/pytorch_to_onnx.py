@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import copy
+import gc
 import math
 import os
 import sys
@@ -380,6 +381,34 @@ def fuse_ae_projections(model):
     _fuse_projections_in_layers(layers)
     _install_fused_mlp_forward()
     print(f"  AE projection fusion ENABLED: qkv + gateup fused for {len(layers)} expert layers")
+
+
+def _llm_layers(model):
+    lm = model.paligemma_with_expert.paligemma.model.language_model
+    return lm.layers if hasattr(lm, "layers") else lm.model.layers
+
+
+def fuse_llm_mlp_projections(model):
+    """Fuse gate_proj + up_proj -> gateup_proj in the PaliGemma LLM layers.
+
+    Avoids the TensorRT 10.16 Myelin __myl_FcMulDyna cache-hash collision across
+    NVFP4 MLP layers (https://github.com/NVIDIA/TensorRT/issues/5012) while
+    preserving CUDA Graph capturability and freeing duplicate gate/up weights.
+    """
+    layers = _llm_layers(model)
+    for layer in layers:
+        mlp = layer.mlp
+        if not hasattr(mlp, "gateup_proj"):
+            assert mlp.gate_proj.bias is None and mlp.up_proj.bias is None
+            w = torch.cat([mlp.gate_proj.weight, mlp.up_proj.weight], dim=0)
+            fused = torch.nn.Linear(w.shape[1], w.shape[0], bias=False, device=w.device, dtype=w.dtype)
+            fused.weight.data.copy_(w)
+            mlp._gate_out_features = mlp.gate_proj.out_features
+            mlp.gateup_proj = fused
+            del mlp.gate_proj
+            del mlp.up_proj
+    _install_fused_mlp_forward()
+    print(f"  LLM MLP fusion ENABLED: gateup fused for {len(layers)} LLM layers")
 
 
 # =============================================================================
@@ -888,6 +917,7 @@ def _prepare_model_for_export(
     checkpoint_dir: str = None,
     num_calibration_samples: int = 32,
     num_steps: int = 10,
+    input_transform=None,
 ) -> torch.nn.Module:
     """Prepare model for ONNX export: patch hooks, apply optimizations, quantize."""
     model.eval()
@@ -905,6 +935,12 @@ def _prepare_model_for_export(
     if opts.fuse_ae_projections:
         # Before quantization so the fused Linears are calibrated as single units.
         fuse_ae_projections(model)
+
+    if precision == "fp8" and opts.enable_llm_nvfp4:
+        # Fuse LLM gate/up before NVFP4 quantization to avoid the TensorRT 10.16
+        # __myl_FcMulDyna cache-hash collision (NVIDIA/TensorRT#5012) while keeping
+        # CUDA Graph support intact.
+        fuse_llm_mlp_projections(model)
 
     if opts.chunked_ae_attention:
         replace_attention_with_chunked_kv(
@@ -925,6 +961,7 @@ def _prepare_model_for_export(
                 num_calibration_samples,
                 str(device),
                 compute_dtype=torch.float16,
+                input_transform=input_transform,
             )
 
         model = quantize_model(model, dummy_inputs, opts, calibration_data, num_steps)
@@ -952,6 +989,8 @@ def export_to_onnx(
     config_obj=None,
     checkpoint_dir: str = None,
     num_calibration_samples: int = 32,
+    input_transform=None,
+    run_postprocess: bool = True,
 ) -> torch.nn.Module:
     """Export PyTorch model to ONNX format."""
     nvfp4 = opts.enable_llm_nvfp4 and precision == "fp8"
@@ -970,6 +1009,7 @@ def export_to_onnx(
         checkpoint_dir,
         num_calibration_samples,
         num_steps,
+        input_transform=input_transform,
     )
 
     onnx_dir = Path(output_path) / "onnx"
@@ -1000,6 +1040,7 @@ def export_to_onnx(
             },
             dynamo=False,
         )
+    if run_postprocess:
         postprocess_onnx_model(onnx_path, opts)
 
     return model
@@ -1013,7 +1054,7 @@ def export_checkpoint_to_onnx(
     num_steps: int = 10,
     precision: str = "fp16",
     num_calibration_samples: int = 32,
-) -> torch.nn.Module:
+) -> None:
     """Export a trained model checkpoint to ONNX format."""
     print(f"Loading model from: {checkpoint_dir}")
     print(f"Output path: {output_path}\n")
@@ -1023,6 +1064,8 @@ def export_checkpoint_to_onnx(
 
     config = _config.get_config(config_name)
     policy = policy_config.create_trained_policy(config, checkpoint_dir)
+    nvfp4 = opts.enable_llm_nvfp4 and precision == "fp8"
+    onnx_path = Path(output_path) / "onnx" / (f"model_{precision}_nvfp4.onnx" if nvfp4 else f"model_{precision}.onnx")
 
     model = export_to_onnx(
         model=policy._model,
@@ -1034,10 +1077,21 @@ def export_checkpoint_to_onnx(
         config_obj=config,
         checkpoint_dir=checkpoint_dir,
         num_calibration_samples=num_calibration_samples,
+        input_transform=policy._input_transform,
+        run_postprocess=False,
     )
 
+    # Free PyTorch model and CUDA allocator cache before loading the full external-data
+    # ONNX graph for AdaRMS folding and NVFP4 2DQ conversion (prevents OOM on 64GB Thor).
+    del policy, model
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+    postprocess_onnx_model(onnx_path, opts)
+
     print(f"  ONNX model saved to: {output_path}/onnx/")
-    return model
+    return None
 
 
 def main():
