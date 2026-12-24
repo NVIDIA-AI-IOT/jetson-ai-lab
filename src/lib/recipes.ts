@@ -50,6 +50,8 @@ const SD_METHOD_LABEL: Record<string, string> = {
 	dspark: 'DSpark',
 	dflash: 'DFlash',
 	'draft-dflash': 'DFlash',
+	domino: 'Domino',
+	jetspec: 'JetSpec',
 	eagle: 'EAGLE',
 	eagle3: 'EAGLE-3',
 	ngram: 'N-gram',
@@ -241,6 +243,7 @@ function detectQuant(cmd: string): string | null {
 	if (/mxfp4/.test(c)) return 'MXFP4';
 	if (/fp8/.test(c) && !/kv-cache-dtype fp8/.test(c)) return 'FP8';
 	if (/w4a16|awq|gptq|quantized\.w4/.test(c)) return 'W4A16';
+	if (/\bint4\b|[-_]int4\b/.test(c)) return 'INT4';
 	const gguf = cmd.match(/:(Q\d[\w_]*|UD-[\w_]+|IQ[\w_]+)/i) ??
 		cmd.match(/[-_.]((?:UD-)?(?:Q\d_[A-Z0-9_]*?|IQ\d[A-Z0-9_]*?))(?:-\d{5}-of-\d{5})?\.gguf\b/i);
 	if (gguf) return `GGUF ${gguf[1].toUpperCase()}`;

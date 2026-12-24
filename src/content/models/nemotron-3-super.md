@@ -55,6 +55,17 @@ supported_inference_engines:
           --n-gpu-layers 999 \
           --port 8080 \
           --alias my_model
+  - engine: "TensorRT Edge-LLM"
+    type: "Python Wheel"
+    modules_supported:
+      - thor_t5000
+    install_command: |-
+      python3 -m venv --system-site-packages .venv-edgellm
+      source .venv-edgellm/bin/activate
+      python -m pip install --upgrade pip
+      python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+    serve_command_thor: >-
+      trtedge serve nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4 --enable-auto-tool-choice
 ---
 
 Nemotron 3 Super 120B-A12B is a large hybrid Mixture-of-Experts reasoning model from the NVIDIA Nemotron family — **120B total parameters with ~12B active per forward pass**. This page covers the **NVFP4** checkpoint, which fits in ~60 GB and runs natively on Jetson Thor (Blackwell, sm_110) for efficient 4-bit inference. The checkpoint is **ungated** — no Hugging Face token required.

@@ -259,7 +259,7 @@ const showCallApiStyleTabs =
 						<div id="model-call-example-panels" class="space-y-10">
 							{examples.map((ex, i) => {
 								const lang = exampleLang(ex);
-								const hideForTab = showCallLangTabs && lang === 'python';
+								const hideForTab = (showCallLangTabs && lang === 'python') || ex.callPlatformKey === 'orin';
 								return (
 							<div
 								class:list={['model-call-block', hideForTab && 'hidden']}
@@ -267,6 +267,7 @@ const showCallApiStyleTabs =
 								data-call-example-lang={lang}
 								data-call-engine-key={ex.callEngineKey ?? ''}
 								data-call-api-style={ex.callApiStyle ?? ''}
+								data-call-platform-key={ex.callPlatformKey ?? ''}
 							>
 								{
 									ex.showEngineHeading !== false && (
@@ -334,6 +335,7 @@ const showCallApiStyleTabs =
 				let callLang: 'shell' | 'python' = 'shell';
 				let callOllamaApiStyle: 'openai_compat' | 'ollama_native' = 'openai_compat';
 				let selectedEngineKey = normalizeInferenceEngineKey(root.dataset.defaultInferenceEngine || '');
+				let selectedPlatformKey: 'thor' | 'orin' = 'thor';
 				let callCopyLabelTimer: ReturnType<typeof setTimeout> | null = null;
 
 				function resetModelCallCopyLabels() {
@@ -369,12 +371,23 @@ const showCallApiStyleTabs =
 					return eng || null;
 				}
 
+				function readPlatformFromServePanel(): 'thor' | 'orin' | null {
+					const btn = document.querySelector(
+						'[data-inference-matrix-root] .module-tab-btn[aria-selected="true"]',
+					) as HTMLButtonElement | null;
+					const mod = btn?.dataset.module?.trim().toLowerCase() || '';
+					if (mod.startsWith('orin')) return 'orin';
+					if (mod.startsWith('thor')) return 'thor';
+					return null;
+				}
+
 				function applyCallExampleVisibility() {
 					resetModelCallCopyLabels();
 					root.querySelectorAll<HTMLElement>('.model-call-block').forEach((el) => {
 						const blockKey = el.getAttribute('data-call-engine-key')?.trim() || '';
 						const blockLang = el.getAttribute('data-call-example-lang');
 						const rawApiStyle = el.getAttribute('data-call-api-style')?.trim() || '';
+						const blockPlatform = el.getAttribute('data-call-platform-key')?.trim() || '';
 						const langOk = !showCallLangTabs || blockLang === callLang;
 						const engineOk =
 							!blockKey || normalizeInferenceEngineKey(blockKey) === selectedEngineKey;
@@ -382,7 +395,8 @@ const showCallApiStyleTabs =
 							selectedEngineKey !== 'ollama' ||
 							!rawApiStyle ||
 							rawApiStyle === callOllamaApiStyle;
-						el.classList.toggle('hidden', !(langOk && engineOk && apiOk));
+						const platformOk = !blockPlatform || blockPlatform === selectedPlatformKey;
+						el.classList.toggle('hidden', !(langOk && engineOk && apiOk && platformOk));
 					});
 
 					if (apiStyleTabsWrap) {
@@ -425,14 +439,19 @@ const showCallApiStyleTabs =
 					});
 				}
 
-				function onInferenceEngineChanged(engineName: string) {
-					selectedEngineKey = normalizeInferenceEngineKey(engineName);
+				function onInferenceSelectionChanged(engineName?: string | null, platformKey?: string | null) {
+					if (typeof engineName === 'string' && engineName.trim()) {
+						selectedEngineKey = normalizeInferenceEngineKey(engineName.trim());
+					}
+					if (platformKey === 'thor' || platformKey === 'orin') {
+						selectedPlatformKey = platformKey;
+					}
 					applyCallExampleVisibility();
 				}
 
 				document.addEventListener('jetson-inference-engine-changed', (ev) => {
-					const eng = (ev as CustomEvent<{ engine?: string }>).detail?.engine;
-					if (typeof eng === 'string' && eng.trim()) onInferenceEngineChanged(eng.trim());
+					const detail = (ev as CustomEvent<{ engine?: string; platformKey?: string }>).detail;
+					onInferenceSelectionChanged(detail?.engine, detail?.platformKey);
 				});
 
 				langTabs.forEach((btn) => {
@@ -452,7 +471,8 @@ const showCallApiStyleTabs =
 				applyCallExampleVisibility();
 				requestAnimationFrame(() => {
 					const fromPanel = readEngineFromServePanel();
-					if (fromPanel) onInferenceEngineChanged(fromPanel);
+					const fromPlatform = readPlatformFromServePanel();
+					if (fromPanel || fromPlatform) onInferenceSelectionChanged(fromPanel, fromPlatform);
 					else applyCallExampleVisibility();
 				});
 

@@ -79,6 +79,21 @@ serving:
             --top-k 64 \
             --host 0.0.0.0 \
             --port 8080
+    - engine: "TensorRT Edge-LLM"
+      type: "Python Wheel"
+      modules_supported:
+        - thor_t5000
+        - orin_agx_64
+      install_command: |-
+        python3 -m venv --system-site-packages .venv-edgellm
+        source .venv-edgellm/bin/activate
+        python -m pip install --upgrade pip
+        python -m pip install "tensorrt-edgellm[runtime]==0.12.1"
+      serve_command_thor: >-
+        trtedge serve nvidia/Muse-Glimmer-30B-NVFP4 --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"incoai/Muse-Glimmer-30B-DFlash2"}'
+      serve_command_orin: >-
+        trtedge serve RedHatAI/Muse-Glimmer-30B-INT4 --enable-auto-tool-choice --speculative-config '{"method":"dflash","model":"incoai/Muse-Glimmer-30B-DFlash2"}'
+
 ---
 
 Muse Glimmer 30B is Meta's compact agentic model for running long-horizon AI workflows locally. It combines multi-step reasoning, reliable tool calling, failure recovery, and multilingual support with image understanding through a dedicated perception encoder.

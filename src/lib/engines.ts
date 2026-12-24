@@ -42,13 +42,13 @@ export const INFERENCE_ENGINES: Record<string, InferenceEngine> = {
 			return `sglang serve ${checkpoint}`;
 		}
 	},
-	edgemllm: {
-		id: 'edgemllm',
+	edgellm: {
+		id: 'edgellm',
 		label: 'TensorRT Edge-LLM',
 		supports: ['Text', 'Multimodal'],
-		buildCommand: ({ modelId }) => {
-			const cliModel = sanitizeModelForCli(modelId);
-			return `echo "Configure TensorRT Edge-LLM for ${cliModel} (see model YAML run commands)"`;
+		buildCommand: ({ options }) => {
+			const checkpoint = options?.checkpoint || 'model/checkpoint';
+			return `trtedge serve ${checkpoint}`;
 		}
 	},
 	llamacpp: {

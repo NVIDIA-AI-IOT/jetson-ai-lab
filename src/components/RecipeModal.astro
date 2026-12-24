@@ -525,8 +525,8 @@ const payload = JSON.stringify({ models, devices: RECIPE_DEVICES });
 		}).join('');
 	}
 
-	const PROGRAMS = /^(sudo|docker|run|curl|wget|mkdir|chmod|read|echo|export|cd|pip3?|git|huggingface-cli|hf|bash|sh|python3?|uv|vllm|serve|llama-server|llama-cli|tar|cp|mv|rm|ls|source|apt(?:-get)?|install|nvidia-smi|umask|printf|unset)$/;
-	const SERVERS = /^(llama-server|llama-cli|vllm|python3?|bash|sh)$/;
+	const PROGRAMS = /^(sudo|docker|run|curl|wget|mkdir|chmod|read|echo|export|cd|pip3?|git|huggingface-cli|hf|bash|sh|python3?|uv|vllm|trtedge|serve|llama-server|llama-cli|tar|cp|mv|rm|ls|source|apt(?:-get)?|install|nvidia-smi|umask|printf|unset)$/;
+	const SERVERS = /^(llama-server|llama-cli|vllm|trtedge|python3?|bash|sh)$/;
 	const vars = (html: string) => html.replace(/\$\{?[A-Za-z_]\w*\}?/g, (v) => `<span class="hl-var">${v}</span>`);
 
 	function hlLine(line: string, main: string | null = null, startsCommand = true) {
@@ -551,7 +551,7 @@ const payload = JSON.stringify({ models, devices: RECIPE_DEVICES });
 			let html: string;
 			if (w === '\\') html = `<span class="tail">\\</span>`;
 			else if (w === '|' || w === '&&' || w === ';') { html = `<span class="hl-op">${esc(w)}</span>`; cmd = true; out += html; prev = w; continue; }
-			else if ((cmd || (!prev && SERVERS.test(w))) && PROGRAMS.test(w) || (prev === 'docker' && w === 'run') || (prev === 'vllm' && w === 'serve')) {
+			else if ((cmd || (!prev && SERVERS.test(w))) && PROGRAMS.test(w) || (prev === 'docker' && w === 'run') || ((prev === 'vllm' || prev === 'trtedge') && w === 'serve')) {
 				html = `<span class="hl-cmd">${esc(w)}</span>`;
 				if (w === 'sudo') { out += html; prev = w; continue; }
 			}
@@ -592,7 +592,7 @@ const payload = JSON.stringify({ models, devices: RECIPE_DEVICES });
 	function checkpoint(): string | null {
 		const cmd = current().command;
 		const flag = (name: string) => cmd.match(new RegExp(`(?:^|\\s)${name}[ =]+([\\w.-]+\\/[\\w.:-]+)`))?.[1];
-		return flag('--model') ?? flag('-hf') ?? flag('--hf-repo') ?? cmd.match(/vllm serve ([\w.-]+\/[\w.-]+)/)?.[1] ??
+		return flag('--model') ?? flag('-hf') ?? flag('--hf-repo') ?? cmd.match(/(?:vllm|trtedge) serve ([\w.-]+\/[\w.-]+)/)?.[1] ??
 			tokens(cmd).find((t) => /^[A-Za-z0-9][\w.-]*\/[\w.-]+$/.test(t) && !/^(vllm|ghcr\.io)\//.test(t)) ?? null;
 	}
 
@@ -611,7 +611,9 @@ const payload = JSON.stringify({ models, devices: RECIPE_DEVICES });
 			name = flag('--alias') ?? 'default';
 		} else if (r.engine === 'Edge-LLM') {
 			port = flag('--port') ?? '8000';
-			name = r.checkpoint ? 'default' : undefined;
+			name = flag('--served-model-name') ?? cmd.match(/trtedge serve ([\w.-]+\/[\w.-]+)/)?.[1] ??
+				tokens(cmd.replace(/\\\n/g, ' ')).find((t) => /^[A-Za-z0-9][\w.-]*\/[\w.-]+$/.test(t)) ??
+				(r.checkpoint ? 'default' : undefined);
 		} else return null;
 		return name ? { port, name } : null;
 	}
