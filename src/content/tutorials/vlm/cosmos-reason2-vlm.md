@@ -13,7 +13,7 @@ authors:
 
 ![Cosmos Reason2 on Jetson](/images/tutorials/cosmos-reason2-8b.jpg)
 
-[NVIDIA Cosmos Reason2](https://huggingface.co/collections/nvidia/cosmos-reason2-68505a885fc2bfe0c1bd8a73) is a family of vision-language models with built-in chain-of-thought reasoning capabilities. The family includes two sizes:
+[NVIDIA Cosmos Reason2](https://huggingface.co/collections/nvidia/cosmos-reason2-68aea5fb79df8d1e51dcc250) is a family of vision-language models with built-in chain-of-thought reasoning capabilities. The family includes two sizes:
 
 - **Cosmos Reason2 2B** — a compact model ideal for memory-constrained edge devices, capable of spatial reasoning, anomaly detection, and scene analysis.
 - **Cosmos Reason2 8B** — a larger model that delivers stronger reasoning accuracy while still fitting on Jetson AGX platforms.
@@ -355,7 +355,7 @@ You should see the model listed in the response.
 Before connecting the WebUI, verify the model responds correctly with a vision request. First, download a sample image:
 
 ```bash
-wget -q -O sample.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/1200px-Cat03.jpg
+wget -q -O sample.jpg https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg
 ```
 
 Then send a vision request:
@@ -369,7 +369,7 @@ curl -s http://localhost:8000/v1/chat/completions \
       {
         "role": "user",
         "content": [
-          {"type": "image_url", "image_url": {"url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/1200px-Cat03.jpg"}},
+          {"type": "image_url", "image_url": {"url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg"}},
           {"type": "text", "text": "Describe what you see in this image."}
         ]
       }
