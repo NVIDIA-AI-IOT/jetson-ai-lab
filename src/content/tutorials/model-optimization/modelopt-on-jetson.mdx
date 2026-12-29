@@ -167,7 +167,7 @@ with `quant_algo: NVFP4`, `kv_cache_quant_algo: FP8`, and `group_size: 16`.
 
 `--qformat nvfp4` quantizes every eligible linear layer. `--qformat nvfp4_mlp_only` leaves the attention projections in BF16 and quantizes only the MLP layers; attention holds few parameters but is sensitive to quantization error, so the trade is a bigger file for better accuracy. Several of NVIDIA's own published checkpoints use the `mlp_only` style, excluding `self_attn` throughout.
 
-Other formats swap in the same way: `--qformat fp8` (safest quality), `int8_sq`, `int4_awq`, `w4a8_awq`. The full matrix is in the [PTQ examples](https://github.com/NVIDIA/Model-Optimizer/tree/main/examples/llm_ptq).
+Other formats swap in the same way: `--qformat fp8` (safest quality), `int8_sq`, `int4_awq`, `w4a8_awq`. The full matrix is in the [PTQ examples](https://github.com/NVIDIA/Model-Optimizer/tree/0.45.0/examples/llm_ptq).
 
 ## Deploy with vLLM on Thor
 
