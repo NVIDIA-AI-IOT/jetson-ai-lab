@@ -40,7 +40,7 @@ serving:
           -v $HOME/.cache/huggingface:/root/.cache/huggingface \
           -v $HOME/.triton:/root/.triton \
           -v $HOME/.cache/flashinfer:/root/.cache/flashinfer \
-          vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2 \
+          vllm/vllm-openai:v0.36.0-aarch64 \
           local-inference-lab/Qwen4-35B-A3B-NVFP4 \
           --trust-remote-code \
           --engram-config '{"disk_offload":true}' \
@@ -63,7 +63,7 @@ serving:
           -v $HOME/.cache/huggingface:/root/.cache/huggingface \
           -v $HOME/.triton:/root/.triton \
           -v $HOME/.cache/flashinfer:/root/.cache/flashinfer \
-          vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2 \
+          vllm/vllm-openai:v0.36.0-aarch64 \
           local-inference-lab/Qwen4-35B-A3B-NVFP4 \
           --trust-remote-code \
           --engram-config '{"disk_offload":true}' \
