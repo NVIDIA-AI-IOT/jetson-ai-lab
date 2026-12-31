@@ -5,7 +5,7 @@ category: "Applications"
 section: "Robotics"
 order: 5
 tags: ["jetson-thor", "robotics", "isaac-sim", "groot", "ros2", "vlm"]
-hero_image: "/images/tutorials/policy-gated-factory-robots/cell-overview.jpg"
+hero_image: "https://raw.githubusercontent.com/NVIDIA-AI-IOT/Policy-Gated-Factory-Robot-Orchestrator-Reference/32f4c6678520e3706cd09351ce21584ab73ec442/docs/images/isaac-sim/cell-overview.jpg"
 authors:
   - name: "Mainak Mallick"
     github: "mmallick-nv"
@@ -20,18 +20,17 @@ This tutorial covers the deployment on Jetson AGX Thor and an RTX workstation. Y
 The reference task combines object sorting and tote delivery. Two Franka arms load one tote each, and an autonomous mobile robot (AMR) transports the loaded totes to a receiving rack.
 
 <figure>
-  <video controls playsinline preload="metadata" width="800" height="450" style="width:100%;height:auto" poster="/images/tutorials/policy-gated-factory-robots/factory-mission-poster.jpg" aria-label="Factory sorting and tote delivery in Isaac Sim" aria-describedby="mission-video-caption">
-    <source src="/images/tutorials/policy-gated-factory-robots/factory-mission.mp4" type="video/mp4" />
-    <a href="/images/tutorials/policy-gated-factory-robots/factory-mission.mp4">Open the mission video</a>
-  </video>
-  <figcaption id="mission-video-caption">Reference mission in the PGFR Console and Isaac Sim, showing object sorting followed by tote delivery (3× playback).</figcaption>
+  <img class="tutorial-img"
+    src="https://raw.githubusercontent.com/NVIDIA-AI-IOT/Policy-Gated-Factory-Robot-Orchestrator-Reference/32f4c6678520e3706cd09351ce21584ab73ec442/docs/images/pgfr-project-video-preview.gif"
+    alt="Factory sorting and tote delivery in Isaac Sim." />
+  <figcaption>Reference mission in the PGFR Console and Isaac Sim, showing object sorting followed by tote delivery (3× playback).</figcaption>
 </figure>
 
 ## Architecture
 
 **Jetson AGX Thor** runs the orchestration services, the perception vision-language model (VLM), and two GR00T policy processes. **The RTX workstation** runs Isaac Sim, including the robots, cameras, and action executors. The agent accesses its reasoning model through a configured API endpoint.
 
-<img class="tutorial-img" src="/images/tutorials/policy-gated-factory-robots/reference-architecture.png" alt="Architecture showing orchestration, perception, and GR00T inference on Jetson AGX Thor connected to Isaac Sim on an RTX workstation." loading="lazy" />
+<img class="tutorial-img" src="https://raw.githubusercontent.com/NVIDIA-AI-IOT/Policy-Gated-Factory-Robot-Orchestrator-Reference/32f4c6678520e3706cd09351ce21584ab73ec442/docs/images/reference-architecture.png" alt="Architecture showing orchestration, perception, and GR00T inference on Jetson AGX Thor connected to Isaac Sim on an RTX workstation." loading="lazy" />
 
 PGFR Spine manages the connection between the agent and the simulated cell. It checks action requests against the configured policy and sends accepted commands through ROS 2. After execution, it checks the robot result and scene state. Visual verification uses a new camera frame to check whether the requested outcome is visible. The mission journal stores the action, result, and image evidence for review.
 
@@ -229,9 +228,9 @@ ssh -N -o ExitOnForwardFailure=yes \
 2. Enter **Reset the scene**. Wait for the verified result before requesting another action.
 3. Confirm the initial layout in Isaac Sim. Each Franka arm should have a red cube, a blue cylinder, and a green brick. Both totes should be on the sorting table. Resolve any reset failure before starting the workflow.
 
-<img class="tutorial-img" src="/images/tutorials/policy-gated-factory-robots/orchestration-console.png" alt="PGFR Console with Chat selected, example commands, and the Reset Scene control." loading="lazy" />
+<img class="tutorial-img" src="https://raw.githubusercontent.com/NVIDIA-AI-IOT/Policy-Gated-Factory-Robot-Orchestrator-Reference/32f4c6678520e3706cd09351ce21584ab73ec442/docs/images/orchestration-console.png" alt="PGFR Console with Chat selected, example commands, and the Reset Scene control." loading="lazy" />
 
-<img class="tutorial-img" src="/images/tutorials/policy-gated-factory-robots/sorting-stations.jpg" alt="Reference scene with two Franka arms, objects on the staging surface, and divided totes at the front of the sorting table." loading="lazy" />
+<img class="tutorial-img" src="https://raw.githubusercontent.com/NVIDIA-AI-IOT/Policy-Gated-Factory-Robot-Orchestrator-Reference/32f4c6678520e3706cd09351ce21584ab73ec442/docs/images/isaac-sim/sorting-stations.jpg" alt="Reference scene with two Franka arms, objects on the staging surface, and divided totes at the front of the sorting table." loading="lazy" />
 
 ## Step 5. Run the reference workflow
 
