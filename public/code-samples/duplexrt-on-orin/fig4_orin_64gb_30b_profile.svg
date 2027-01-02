@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 216" width="780" height="216">
+  <rect x="1" y="1" width="778" height="214" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <text x="24" y="32" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0F172A">Qwen3-Omni-30B-A3B: Frame Reuse &amp; Real-Time 24 kHz Voice</text>
+  <text x="24" y="50" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748B">Single-process vision + 30B MoE + 24 kHz speech synthesis on Jetson AGX Orin 64GB (25.7 GiB peak RAM)</text>
+
+  <!-- Panel A: 720p Visual TTFT -->
+  <text x="24" y="82" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">A. 720p Visual Response TTFT (Median)</text>
+  <text x="24" y="98" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#64748B">Unchanged background tiles reused across consecutive frames</text>
+
+  <text x="24" y="131" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" fill="#334155">First Frame</text>
+  <rect x="106" y="116" width="158" height="22" fill="#94A3B8"/>
+  <text x="272" y="131" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#334155">1,884 ms</text>
+
+  <text x="24" y="167" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#4D7C00">Next Frame</text>
+  <rect x="106" y="152" width="85.2" height="22" fill="#76B900"/>
+  <text x="199.2" y="167" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#4D7C00">1,016 ms (1.85× faster)</text>
+
+  <text x="24" y="196" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748B">P95: 1,891 ms (first) → 1,081 ms (next)</text>
+
+  <!-- Center Divider -->
+  <line x1="392" y1="70" x2="392" y2="198" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Panel B: 24 kHz Voice Synthesis vs Audio Length -->
+  <text x="416" y="82" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">B. 24 kHz Speech Synthesis vs. Audio Length</text>
+  <text x="416" y="98" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#64748B">Generates spoken audio faster than real-time playback</text>
+
+  <text x="416" y="131" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" fill="#334155">Audio Length</text>
+  <rect x="508" y="116" width="136" height="22" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="652" y="131" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#334155">11.82 s</text>
+
+  <text x="416" y="167" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#4D7C00">GPU Time</text>
+  <rect x="508" y="152" width="132.8" height="22" fill="#76B900"/>
+  <text x="648.8" y="167" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#4D7C00">11.54 s (RTF 0.976)</text>
+
+  <text x="416" y="196" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748B">Warm first 24 kHz audio: 1,193 ms · synced barge-in: 150 µs</text>
+</svg>
