@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 356" width="780" height="356">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4D7C00"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="778" height="354" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <text x="24" y="32" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0F172A">Full-Duplex Omni Serving Pipeline</text>
+  <text x="24" y="50" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748B">Bounded spatial-tile KV memory, 2 ms sliced execution, and playback-synced barge-in rollback</text>
+
+  <!-- Left Inputs -->
+  <rect x="24" y="92" width="128" height="64" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="88" y="119" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">Live 720p Camera</text>
+  <text x="88" y="137" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B" text-anchor="middle">RGB video frames</text>
+
+  <rect x="24" y="198" width="128" height="64" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="88" y="225" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">Mic / Text</text>
+  <text x="88" y="243" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B" text-anchor="middle">16 kHz voice or text</text>
+
+  <!-- Runtime Container Box -->
+  <rect x="176" y="70" width="424" height="214" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="190" y="91" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">DuplexRT Runtime</text>
+
+  <!-- Sub-block 1: 2D Spatial Tile KV -->
+  <rect x="188" y="102" width="174" height="140" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+  <rect x="204" y="114" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="228" y="114" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="252" y="114" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="276" y="114" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="204" y="138" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="228" y="138" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="252" y="138" width="20" height="20" fill="#76B900" stroke="#4D7C00" stroke-width="1.2"/>
+    <rect x="276" y="138" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="204" y="162" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="228" y="162" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="252" y="162" width="20" height="20" fill="#76B900" stroke="#4D7C00" stroke-width="1.2"/>
+    <rect x="276" y="162" width="20" height="20" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="308" y="121" width="9" height="9" fill="#E2E8F0" stroke="#CBD5E1"/>
+  <text x="322" y="130" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" fill="#64748B">Static</text>
+  <rect x="308" y="141" width="9" height="9" fill="#76B900"/>
+  <text x="322" y="150" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#4D7C00">Dirty</text>
+  <text x="275" y="206" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">1. 2D Spatial-Tile KV</text>
+  <text x="275" y="224" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#4D7C00" text-anchor="middle">In-place tile overwrite</text>
+
+  <!-- Sub-block 2: 2ms Sliced Scheduler -->
+  <rect x="390" y="102" width="198" height="140" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+  <rect x="400" y="122" width="28" height="26" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/><text x="414.0" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#2563EB" text-anchor="middle">ViT</text>
+    <rect x="431.5" y="122" width="25" height="26" fill="#76B900" stroke="#4D7C00" stroke-width="1.2"/><text x="444.0" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Aud</text>
+    <rect x="460.0" y="122" width="28" height="26" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/><text x="474.0" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#2563EB" text-anchor="middle">ViT</text>
+    <rect x="491.5" y="122" width="25" height="26" fill="#76B900" stroke="#4D7C00" stroke-width="1.2"/><text x="504.0" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Tok</text>
+    <rect x="520.0" y="122" width="28" height="26" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/><text x="534.0" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#2563EB" text-anchor="middle">LLM</text>
+    <rect x="551.5" y="122" width="25" height="26" fill="#76B900" stroke="#4D7C00" stroke-width="1.2"/><text x="564.0" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Aud</text>
+  <text x="489" y="168" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748B" text-anchor="middle">≤ 2 ms vision &amp; prefill slices</text>
+  <text x="489" y="182" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748B" text-anchor="middle">interleave with 20 ms speech steps</text>
+  <text x="489" y="206" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">2. Sliced Backbone &amp; Speech</text>
+  <text x="489" y="224" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#2563EB" text-anchor="middle">No audio stall on new frames</text>
+
+  <!-- Right Output Box -->
+  <rect x="622" y="102" width="134" height="140" fill="#F2F9E6" stroke="#B5DC66" stroke-width="1.6"/>
+  <text x="689" y="134" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">Live Playout</text>
+  <text x="689" y="155" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155" text-anchor="middle">SSE Text Stream</text>
+  <text x="689" y="172" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155" text-anchor="middle">+ 24 kHz Voice</text>
+  <rect x="634" y="192" width="110" height="32" fill="#FFFFFF" stroke="#B5DC66" stroke-width="1.2"/>
+  <text x="689" y="212" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#4D7C00" text-anchor="middle">Speaker / Client</text>
+
+  <!-- Clean Non-Crossing Routing Arrows -->
+  <line x1="152" y1="124" x2="184" y2="124" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="362" y1="164" x2="386" y2="164" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 152 230 L 166 230 L 166 264 L 448 264 L 448 246" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="588" y1="164" x2="617" y2="164" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Bottom Playback-Synced Feedback Loop -->
+  <path d="M 689 242 L 689 314 L 526 314 L 526 246" fill="none" stroke="#4D7C00" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="534" y="300" width="148" height="26" fill="#F2F9E6" stroke="#B5DC66" stroke-width="1.3"/>
+  <text x="608" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#4D7C00" text-anchor="middle">3. Playback-Synced Rewind</text>
+  <text x="512" y="318" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" fill="#64748B" text-anchor="end">Rewinds state to last played chunk · discards unplayed lookahead</text>
+</svg>
